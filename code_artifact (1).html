@@ -1,0 +1,3398 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e6b3a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ניסויי שדה" />
+  <title>מערכת להעמדה וניתוח ניסויי שדה — 123 ניסיון</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & RESET (100% SELF-CONTAINED)
+       ========================================================================= */
+    :root {
+      --bg: #f2f5f3;
+      --surface: #ffffff;
+      --surface-alt: #f7faf8;
+      --border: #d8e2dc;
+      --border-strong: #b9c8bf;
+      --shadow: 0 2px 8px rgba(15, 41, 25, 0.06);
+      --shadow-lg: 0 12px 32px rgba(15, 41, 25, 0.16);
+
+      --primary: #1e6b3a;
+      --primary-hover: #15522b;
+      --primary-soft: #e9f5ee;
+      --primary-border: #b6dec5;
+
+      --text: #142219;
+      --text-sec: #485b50;
+      --muted: #6b7c72;
+
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --warn-border: #fcd34d;
+
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --danger-border: #fca5a5;
+
+      --info: #0284c7;
+      --info-bg: #e0f2fe;
+      --info-border: #7dd3fc;
+
+      --radius: 14px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Heebo", "Rubik", Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 769px) {
+      body { padding-bottom: 36px; }
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+    button, input, select, textarea { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       2. HEADER & NAVIGATION
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 6px rgba(15, 41, 25, 0.05);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-text { min-width: 0; }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 0.76rem;
+      color: var(--text-sec);
+    }
+
+    .operator-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 1px 8px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 8px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.74rem;
+    }
+    .sync-pill.synced { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .sync-pill.dirty { background: var(--warn-bg); color: #92400e; border: 1px solid var(--warn-border); }
+    .sync-pill.local { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Desktop Tabs */
+    .desktop-tabs {
+      display: none;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 14px;
+      gap: 4px;
+      border-top: 1px solid var(--bg);
+    }
+
+    @media (min-width: 769px) {
+      .desktop-tabs { display: flex; }
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-sec);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .tab-btn:hover { color: var(--primary); background: var(--surface-alt); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* Mobile Bottom Navigation (4 Tabs) */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -2px 12px rgba(15, 41, 25, 0.08);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 769px) {
+      .mobile-nav { display: none; }
+    }
+
+    .mobile-nav-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      padding: 5px 2px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 50px;
+    }
+
+    .mobile-nav-btn .nav-ico { font-size: 1.2rem; line-height: 1; }
+    .mobile-nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+
+    /* =========================================================================
+       3. LAYOUT, CARDS & GRIDS
+       ========================================================================= */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--bg);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    @media (min-width: 769px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* =========================================================================
+       4. FORM CONTROLS & BUTTONS
+       ========================================================================= */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.85rem; font-weight: 700; color: var(--text-sec); }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      color: var(--text);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 107, 58, 0.14);
+    }
+
+    .input[readonly] {
+      background: var(--surface-alt);
+      color: var(--primary);
+      font-weight: 700;
+      border-style: dashed;
+      cursor: default;
+    }
+
+    .input-ltr { direction: ltr; text-align: left; }
+    .textarea { min-height: 110px; resize: vertical; }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .input-row .input { flex: 1 1 200px; }
+
+    .btn {
+      appearance: none;
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-sm);
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-sm { min-height: 38px; padding: 5px 11px; font-size: 0.82rem; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: #e8efea; }
+    .btn-outline { background: var(--surface); color: var(--primary); border-color: var(--primary-border); }
+    .btn-outline:hover { background: var(--primary-soft); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-warn { background: var(--warn-bg); color: #92400e; border-color: var(--warn-border); }
+    .btn-warn:hover { background: #fde68a; }
+    .btn-info { background: var(--info-bg); color: #075985; border-color: var(--info-border); }
+    .btn-info:hover { background: #bae6fd; }
+    .btn-drive-ok { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .btn-drive-warn { background: var(--warn-bg); color: #92400e; border-color: var(--warn-border); }
+
+    .btn-icon {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-sec);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .btn-icon:hover { background: #e8efea; color: var(--text); }
+
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap .input { padding-left: 44px; }
+    .pw-toggle {
+      position: absolute;
+      left: 4px;
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pw-toggle:hover { background: var(--bg); }
+
+    /* =========================================================================
+       5. DYNAMIC LISTS, FIELD MAP & TRIAL CARDS
+       ========================================================================= */
+    .list-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+    .list-row .input { flex: 1 1 150px; min-height: 42px; }
+
+    .color-input {
+      width: 42px;
+      height: 42px;
+      padding: 2px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .legend-swatch { width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; }
+
+    .block-group {
+      margin-bottom: 14px;
+      padding: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .block-title { font-size: 0.9rem; font-weight: 800; color: var(--primary); margin-bottom: 10px; }
+
+    .plots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .plot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 3px rgba(15, 41, 25, 0.04);
+    }
+    .plot-num {
+      display: inline-block;
+      background: var(--bg);
+      color: var(--text-sec);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 5px;
+    }
+    .plot-tr-name { font-weight: 800; font-size: 0.92rem; color: var(--text); line-height: 1.25; }
+    .plot-tr-dose { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    /* Cloud & Local Trial Item Cards */
+    .trial-item {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .trial-item.active-trial {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .trial-item-info { flex: 1 1 240px; min-width: 0; }
+    .trial-item-title { font-size: 1rem; font-weight: 800; color: var(--text); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .trial-item-meta { font-size: 0.82rem; color: var(--text-sec); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* =========================================================================
+       6. TAB 2: COUNTS BAR, FIELD MODE CARDS & DATA TABLE
+       ========================================================================= */
+    .pills-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sec);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .progress-wrap { margin: 12px 0; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-sec);
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 10px;
+      background: var(--bg);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+
+    .field-cards-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) {
+      .field-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .entry-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-right: 5px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .entry-card.excluded { opacity: 0.6; background: #f8f9fa; border-style: dashed; }
+    .entry-card.outlier { border-color: var(--warn); background: #fffbeb; }
+
+    .entry-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .entry-card-bottom { display: flex; align-items: center; gap: 8px; }
+    .entry-card-bottom .input { font-size: 1.15rem; font-weight: 800; text-align: center; min-height: 48px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .badge-warn { background: var(--warn-bg); color: #92400e; border: 1px solid var(--warn-border); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+    .badge-ok { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .badge-info { background: var(--info-bg); color: #075985; border: 1px solid var(--info-border); }
+    .badge-sig { background: var(--primary); color: #fff; font-size: 0.85rem; padding: 3px 11px; letter-spacing: 0.5px; }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: var(--surface); }
+    th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    thead th { background: var(--primary-soft); color: var(--primary); font-weight: 800; white-space: nowrap; }
+    tbody tr:nth-child(even) { background: var(--surface-alt); }
+    tbody tr.row-excluded { opacity: 0.58; text-decoration: line-through; }
+    tbody tr.row-outlier { background: #fffbeb; }
+
+    /* =========================================================================
+       7. TAB 3: KPI CARDS, CHART & BANNERS
+       ========================================================================= */
+    .kpi-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .kpi-value { font-size: 1.15rem; font-weight: 800; color: var(--text); margin-top: 4px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--text-sec); margin-top: 2px; }
+
+    .chart-box {
+      width: 100%;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+    .chart-box canvas { width: 100%; max-width: 820px; height: auto; display: block; margin: 0 auto; }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 10px;
+      border: 1px solid transparent;
+    }
+    .banner-info { background: var(--info-bg); color: #075985; border-color: var(--info-border); }
+    .banner-ok { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .banner-warn { background: var(--warn-bg); color: #92400e; border-color: var(--warn-border); }
+    .banner-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      margin-top: 12px;
+    }
+    details.collapsible summary { cursor: pointer; font-weight: 800; color: var(--primary); font-size: 0.92rem; }
+
+    /* =========================================================================
+       8. MODALS & TOAST
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 41, 25, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-title { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .code-box {
+      direction: ltr;
+      text-align: left;
+      background: #0f1f17;
+      color: #dcfce7;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      max-height: 260px;
+      overflow: auto;
+      white-space: pre;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #142219;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      max-width: 92vw;
+      text-align: center;
+    }
+    @media (min-width: 769px) { .toast { bottom: 24px; } }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .spinner {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    .spinner-dark {
+      border-color: rgba(30, 107, 58, 0.25);
+      border-top-color: var(--primary);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* =========================================================================
+       9. PRINT STYLES
+       ========================================================================= */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .app-header, .mobile-nav, .no-print { display: none !important; }
+      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       TOP HEADER
+       ========================================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🌱</div>
+        <div class="brand-text">
+          <div class="brand-title" id="header-trial-title">מערכת ניסויי שדה</div>
+          <div class="brand-meta">
+            <span class="operator-badge">מבצע: 123 ניסיון</span>
+            <span id="header-sync-pill" class="sync-pill local">שמור במכשיר</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-header-cloud-save" type="button" class="btn btn-sm btn-primary">☁️ שמור בענן</button>
+        <button id="btn-drive-status" type="button" class="btn btn-sm btn-drive-warn">🔒 נדרש קוד גישה</button>
+        <button id="btn-header-trials" type="button" class="btn btn-sm btn-secondary">📂 ניסויים</button>
+      </div>
+    </div>
+
+    <nav class="desktop-tabs" aria-label="ניווט ראשי">
+      <button type="button" class="tab-btn active" data-tab="design">🗺️ 1. העמדה ומפה</button>
+      <button type="button" class="tab-btn" data-tab="data">📝 2. ספירות ונתונים</button>
+      <button type="button" class="tab-btn" data-tab="analysis">📊 3. ניתוח ודוח</button>
+      <button type="button" class="tab-btn" data-tab="cloud">☁️ 4. ניסויים בענן ובמכשיר</button>
+    </nav>
+  </header>
+
+  <!-- =========================================================================
+       MAIN CONTENT
+       ========================================================================= -->
+  <main class="container">
+
+    <!-- ===================== TAB 1: DESIGN & FIELD MAP ===================== -->
+    <section id="tab-design" class="tab-panel">
+
+      <!-- Card 1: Trial Metadata -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📋 פרטי הניסוי</div>
+            <div class="card-subtitle">הגדרות כלליות, שלב נוכחי, מיקום GPS, אופן יישום ומועדי ריסוס</div>
+          </div>
+          <button id="btn-load-sample" type="button" class="btn btn-outline btn-sm no-print">🧪 טען ניסוי לדוגמה</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="inp-trial-name">שם הניסוי</label>
+            <input id="inp-trial-name" type="text" class="input" placeholder="למשל: ניסוי הדברת קימחון בגפן יין" />
+          </div>
+          <div class="field">
+            <label for="inp-crop">גידול וזן</label>
+            <input id="inp-crop" type="text" class="input" placeholder="למשל: גפן יין - קברנה סוביניון" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="field">
+            <label for="sel-trial-stage">שלב נוכחי בניסוי</label>
+            <select id="sel-trial-stage" class="select">
+              <option value="העמדה וריסוס">1. העמדה וריסוס</option>
+              <option value="ספירה 1">2. ספירה 1</option>
+              <option value="ספירה 2+">3. ספירה 2+</option>
+              <option value="מסוכם">4. מסוכם</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-operator">שם המבצע (קבוע)</label>
+            <input id="inp-operator" type="text" class="input" value="123 ניסיון" readonly />
+          </div>
+          <div class="field">
+            <label for="inp-location">מיקום החלקה</label>
+            <input id="inp-location" type="text" class="input" placeholder="למשל: כרם ראש פינה - חלקה 4" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:14px;">
+          <label for="inp-maps-url">קישור לגוגל מפות / מיקום GPS</label>
+          <div class="input-row">
+            <input id="inp-maps-url" type="url" class="input input-ltr" placeholder="https://maps.google.com/?q=..." />
+            <button id="btn-gps" type="button" class="btn btn-outline btn-sm">📍 דקור מיקום GPS נוכחי</button>
+            <button id="btn-open-maps" type="button" class="btn btn-secondary btn-sm">🗺️ פתח בגוגל מפות</button>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="field">
+            <label for="sel-app-method">אופן היישום</label>
+            <select id="sel-app-method" class="select">
+              <option value="מרסס גב">מרסס גב</option>
+              <option value="מרסס מפוח">מרסס מפוח</option>
+              <option value="מרסס בום">מרסס בום</option>
+              <option value="הגמעה / טפטוף">הגמעה / טפטוף</option>
+              <option value="אחר">אחר (הקלדה חופשית)</option>
+            </select>
+          </div>
+          <div id="wrap-app-other" class="field hidden">
+            <label for="inp-app-other">פירוט אופן היישום</label>
+            <input id="inp-app-other" type="text" class="input" placeholder="הקלד אופן יישום..." />
+          </div>
+          <div class="field">
+            <label for="inp-spray-vol">נפח התרסיס (ליטר/דונם)</label>
+            <input id="inp-spray-vol" type="number" inputmode="decimal" class="input" placeholder="למשל: 100" />
+          </div>
+        </div>
+
+        <div style="margin-top:18px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <label style="font-size:0.9rem; font-weight:800; color:var(--text);">📅 מועדי ריסוס</label>
+            <button id="btn-add-spray" type="button" class="btn btn-outline btn-sm no-print">+ הוסף מועד ריסוס</button>
+          </div>
+          <div id="sprays-list"></div>
+        </div>
+      </div>
+
+      <!-- Card 2: Experimental Design & Treatments -->
+      <div class="card no-print">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🧬 מערך הניסוי וטיפולים</div>
+            <div class="card-subtitle">בחירת מערך אקראי, מספר בלוקים, שיטת מספור ורשימת טיפולים</div>
+          </div>
+          <button id="btn-randomize" type="button" class="btn btn-primary">🎲 צור / ערבל מפת ניסוי</button>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:16px;">
+          <div class="field">
+            <label for="sel-design-type">מערך הניסוי</label>
+            <select id="sel-design-type" class="select">
+              <option value="RCBD">RCBD — בלוקים אקראיים</option>
+              <option value="CRD">CRD — אקראי לחלוטין</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-replicates">מספר חזרות / בלוקים (2–10)</label>
+            <input id="inp-replicates" type="number" min="2" max="10" class="input" value="4" />
+          </div>
+          <div class="field">
+            <label for="sel-numbering">שיטת מספור חלקות</label>
+            <select id="sel-numbering" class="select">
+              <option value="block100">לפי בלוק (101, 102... / 201, 202...)</option>
+              <option value="seq1">רציף (1, 2, 3...)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <label style="font-size:0.9rem; font-weight:800; color:var(--text);">🧪 רשימת טיפולים</label>
+          <button id="btn-add-treatment" type="button" class="btn btn-outline btn-sm">+ הוסף טיפול</button>
+        </div>
+        <div id="treatments-list"></div>
+      </div>
+
+      <!-- Card 3: Field Map -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🗺️ מפת השדה האקראית</div>
+            <div id="map-summary-subtitle" class="card-subtitle"></div>
+          </div>
+          <div class="input-row no-print">
+            <button id="btn-print-map" type="button" class="btn btn-secondary btn-sm">🖨️ הדפס מפה</button>
+            <button id="btn-export-map-csv" type="button" class="btn btn-outline btn-sm">📥 ייצא מפה ל-CSV</button>
+          </div>
+        </div>
+
+        <div id="map-legend" class="legend"></div>
+        <div id="field-map-container"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: MULTI-COUNT DATA ENTRY ===================== -->
+    <section id="tab-data" class="tab-panel hidden">
+
+      <!-- Counts Bar -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🔢 ניהול ספירות</div>
+            <div class="card-subtitle">בחר ספירה או הוסף ספירה חדשה (למשל ספירה 1, ספירה 2...)</div>
+          </div>
+          <div class="input-row">
+            <button id="btn-add-count" type="button" class="btn btn-primary btn-sm">+ הוסף ספירה</button>
+            <button id="btn-delete-count" type="button" class="btn btn-danger btn-sm">🗑️ מחק ספירה</button>
+          </div>
+        </div>
+        <div id="counts-pills" class="pills-bar"></div>
+      </div>
+
+      <!-- Per-Count Metadata -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🌿 פרטי הספירה הפעילה ומדד המדידה</div>
+        </div>
+
+        <div class="grid-4">
+          <div class="field">
+            <label for="inp-count-date">תאריך הספירה</label>
+            <input id="inp-count-date" type="date" class="input" />
+          </div>
+          <div class="field">
+            <label for="inp-count-pheno">מצב פנולוגי בזמן הספירה</label>
+            <input id="inp-count-pheno" type="text" list="pheno-presets" class="input" placeholder="למשל: BBCH 75 - גודל אפון" />
+            <datalist id="pheno-presets">
+              <option value="BBCH 53 - אשכולות נראים"></option>
+              <option value="BBCH 65 - פריחה מלאה"></option>
+              <option value="BBCH 71 - חנטה"></option>
+              <option value="BBCH 75 - גודל אפון"></option>
+              <option value="BBCH 79 - סגירת אשכול"></option>
+              <option value="BBCH 81 - בוחל"></option>
+              <option value="BBCH 89 - הבשלה"></option>
+              <option value="לאחר קטיף"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="inp-count-metric">שם המדד הנמדד</label>
+            <input id="inp-count-metric" type="text" class="input" placeholder="למשל: % נגיעות באשכול" />
+          </div>
+          <div class="field">
+            <label for="inp-count-unit">יחידת מידה</label>
+            <input id="inp-count-unit" type="text" class="input" placeholder="למשל: %" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Entry Area -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📝 הזנת מדידות וזיהוי חריגים (IQR)</div>
+            <div class="card-subtitle">חריגים מסומנים אוטומטית בתוך כל טיפול וניתנים לנטרול בלי למחוק את ערך המקור</div>
+          </div>
+          <div class="input-row">
+            <button id="btn-mode-cards" type="button" class="btn btn-sm btn-secondary">📱 מצב שטח (כרטיסים)</button>
+            <button id="btn-mode-table" type="button" class="btn btn-sm btn-secondary">💻 מצב טבלה</button>
+            <button id="btn-open-paste" type="button" class="btn btn-sm btn-outline">📋 ייבוא / הדבקה מאקסל</button>
+          </div>
+        </div>
+
+        <div id="block-filter-bar" class="pills-bar" style="margin-bottom:10px;"></div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progress-text">הוזנו 0 מתוך 0 חלקות</span>
+            <span id="outlier-summary-text"></span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div id="data-entry-container"></div>
+
+        <!-- Dedicated Raw Data Export -->
+        <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--bg); display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
+          <button id="btn-export-sheets-tab2" type="button" class="btn btn-primary">📊 ייצא נתונים גולמיים ל-Google Sheets (בדרייב)</button>
+          <button id="btn-export-raw-csv-tab2" type="button" class="btn btn-secondary btn-sm">⬇️ הורד CSV נתונים גולמיים</button>
+        </div>
+        <div id="tab2-export-result"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: ANALYSIS & FINAL REPORT ===================== -->
+    <section id="tab-analysis" class="tab-panel hidden">
+
+      <!-- Statistical Settings -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">⚙️ הגדרות ניתוח סטטיסטי וגרף</div>
+            <div class="card-subtitle">השוואת ממוצעים, אותיות מובהקות וגרפים (ללא טבלת ANOVA)</div>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="field">
+            <label for="sel-analysis-count">בחר ספירה לניתוח</label>
+            <select id="sel-analysis-count" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="sel-stat-test">מבחן השוואה</label>
+            <select id="sel-stat-test" class="select">
+              <option value="tukey">Tukey-Kramer HSD</option>
+              <option value="lsd">Fisher's LSD</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sel-alpha">רמת מובהקות (α)</label>
+            <select id="sel-alpha" class="select">
+              <option value="0.05">α = 0.05 (95%)</option>
+              <option value="0.01">α = 0.01 (99%)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sel-chart-type">סוג גרף</label>
+            <select id="sel-chart-type" class="select">
+              <option value="bar">עמודות + פסי שגיאה (SE)</option>
+              <option value="dot">נקודות + ממוצע</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div id="analysis-kpis" class="grid-4" style="margin-bottom:16px;"></div>
+
+      <!-- Treatment Summary Table -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📋 טבלת סיכום טיפולים ואותיות מובהקות</div>
+            <div id="analysis-table-sub" class="card-subtitle"></div>
+          </div>
+        </div>
+
+        <div id="analysis-warning" class="hidden"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>טיפול</th>
+                <th>מינון</th>
+                <th>n</th>
+                <th>ממוצע ± SE</th>
+                <th>SD</th>
+                <th>אות מובהקות</th>
+              </tr>
+            </thead>
+            <tbody id="summary-table-body"></tbody>
+          </table>
+        </div>
+
+        <details class="collapsible">
+          <summary>הצג / הסתר השוואות זוגיות מפורטות ▾</summary>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>השוואה</th>
+                  <th>הפרש ממוצעים</th>
+                  <th>ערך קריטי</th>
+                  <th>מובהקות</th>
+                </tr>
+              </thead>
+              <tbody id="pairwise-table-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <!-- Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📈 גרף תוצאות ואותיות מובהקות</div>
+            <div class="card-subtitle">נשמר באיכות גבוהה ומשולב אוטומטית בדוח הסופי ל-Google Docs</div>
+          </div>
+          <button id="btn-download-png" type="button" class="btn btn-outline btn-sm">🖼️ הורד גרף PNG</button>
+        </div>
+        <div class="chart-box">
+          <canvas id="analysis-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Final Report -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📄 דוח סופי (ללא נתונים גולמיים וללא טבלת ANOVA)</div>
+            <div class="card-subtitle">כולל את פרטי הניסוי, שם המבצע (123 ניסיון), מועדי ריסוס, טבלאות סיכום וגרפים לכל הספירות</div>
+          </div>
+        </div>
+
+        <div class="input-row">
+          <button id="btn-export-docs" type="button" class="btn btn-primary">📄 ייצא דוח סופי ל-Google Docs (בדרייב)</button>
+          <button id="btn-preview-report" type="button" class="btn btn-secondary">👁️ תצוגה מקדימה / הדפסת דוח (PDF)</button>
+        </div>
+        <div id="tab3-export-result"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 4: CLOUD & LOCAL TRIALS ===================== -->
+    <section id="tab-cloud" class="tab-panel hidden">
+
+      <!-- Active Trial Cloud Sync Status -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">☁️ סנכרון הניסוי הפעיל ל-Google Drive המשותף</div>
+            <div class="card-subtitle">שמור את הניסוי בסיום כל שלב (העמדה / ספירה 1 / ספירה 2) כדי שכל שותף יוכל להמשיך ממנו</div>
+          </div>
+        </div>
+
+        <div id="active-sync-banner" class="banner banner-info" style="margin-top:0; margin-bottom:14px;"></div>
+
+        <div class="input-row">
+          <button id="btn-cloud-save-tab4" type="button" class="btn btn-primary">☁️ שמור ניסוי פעיל בענן</button>
+          <button id="btn-cloud-refresh" type="button" class="btn btn-outline">🔄 רענן רשימת ניסויים מהענן</button>
+          <button id="btn-new-trial" type="button" class="btn btn-secondary">+ צור ניסוי חדש</button>
+        </div>
+      </div>
+
+      <!-- Cloud Active Trials List -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🌐 ניסויים פעילים בענן (Google Drive המשותף)</div>
+            <div id="cloud-folder-sub" class="card-subtitle">תיקייה: ניסויים פעילים - 123 ניסיון</div>
+          </div>
+          <a id="link-cloud-folder" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm hidden">📁 פתח תיקייה בדרייב ↗</a>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <input id="inp-cloud-search" type="search" class="input" placeholder="🔍 חפש ניסוי בענן לפי שם, גידול או שלב..." />
+        </div>
+
+        <div id="cloud-trials-list">
+          <div class="banner banner-info" style="margin-top:0;">לחץ על "🔄 רענן רשימת ניסויים מהענן" כדי לטעון את הניסויים השמורים ב-Google Drive המשותף.</div>
+        </div>
+      </div>
+
+      <!-- Local Device Trials & JSON Fallback -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📱 ניסויים שמורים במכשיר זה (עבודה אופליין)</div>
+            <div class="card-subtitle">נשמרים אוטומטית בדפדפן גם כשאין קליטה בשטח</div>
+          </div>
+          <div class="input-row">
+            <button id="btn-export-json" type="button" class="btn btn-outline btn-sm">📤 ייצוא גיבוי JSON</button>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              📥 ייבוא JSON
+              <input id="inp-import-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div id="local-trials-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       MOBILE BOTTOM NAVIGATION (4 TABS)
+       ========================================================================= -->
+  <nav class="mobile-nav" aria-label="ניווט תחתון">
+    <button type="button" class="mobile-nav-btn active" data-tab="design">
+      <span class="nav-ico">🗺️</span>
+      <span>העמדה ומפה</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="data">
+      <span class="nav-ico">📝</span>
+      <span>ספירות ונתונים</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="analysis">
+      <span class="nav-ico">📊</span>
+      <span>ניתוח ודוח</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="cloud">
+      <span class="nav-ico">☁️</span>
+      <span>ענן וניסויים</span>
+    </button>
+  </nav>
+
+  <!-- =========================================================================
+       MODAL 1: GOOGLE DRIVE SETTINGS & TEAM ACCESS CODE
+       ========================================================================= -->
+  <div id="modal-drive" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">☁️ הגדרות Google Drive וקוד גישה</div>
+        <button type="button" class="btn-icon" data-close="modal-drive" aria-label="סגור">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field" style="margin-bottom:12px;">
+          <label for="inp-access-code">🔒 קוד גישה לצוות (Access Code)</label>
+          <div class="pw-wrap">
+            <input id="inp-access-code" type="password" class="input input-ltr" placeholder="הזן את קוד הגישה הסודי של הצוות..." autocomplete="off" />
+            <button id="btn-toggle-pw-drive" type="button" class="pw-toggle" aria-label="הצג או הסתר קוד">👁️</button>
+          </div>
+          <span style="font-size:0.78rem; color:var(--muted);">הקוד נשמר מקומית רק במכשיר שלך ואינו מופיע בקוד האתר.</span>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label for="inp-partner-name">👤 השם שלך במכשיר (מוצג בעדכוני ענן — אופציונלי)</label>
+          <input id="inp-partner-name" type="text" class="input" placeholder="למשל: דני / יוסי — כדי שהשותפים יראו מי עדכן אחרון" />
+        </div>
+
+        <details class="collapsible" style="margin-top:8px;">
+          <summary>הגדרות מתקדמות — כתובת Web App URL ▾</summary>
+          <div class="field" style="margin-top:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <label for="inp-gas-url">כתובת Google Apps Script</label>
+              <button id="btn-reset-gas-url" type="button" class="btn btn-secondary btn-sm" style="min-height:30px; font-size:0.76rem;">אפס לברירת מחדל</button>
+            </div>
+            <input id="inp-gas-url" type="url" class="input input-ltr" />
+          </div>
+        </details>
+
+        <div id="drive-verify-msg" class="hidden"></div>
+
+        <details class="collapsible" style="margin-top:12px;">
+          <summary>קוד Google Apps Script מעודכן להעתקה (Code.gs — כולל סנכרון ענן) ▾</summary>
+          <ol style="font-size:0.83rem; color:var(--text-sec); padding-right:18px; margin:8px 0;">
+            <li>פתח את הפרויקט הקיים שלך ב-<code>script.google.com</code> והחלף את כל הקוד בקוד שלמטה.</li>
+            <li>שנה בשורה 1 את <code>'1234'</code> לקוד הגישה הסודי של הצוות ושמור.</li>
+            <li>לחץ <strong>Deploy ← Manage deployments ← Edit (עיפרון) ← Version: New version ← Deploy</strong> (כך הכתובת נשארת זהה!).</li>
+          </ol>
+          <div style="display:flex; justify-content:flex-end;">
+            <button id="btn-copy-gas-code" type="button" class="btn btn-outline btn-sm">📋 העתק קוד Apps Script מעודכן</button>
+          </div>
+          <pre id="gas-code-pre" class="code-box"></pre>
+        </details>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-clear-drive" type="button" class="btn btn-danger btn-sm" style="margin-left:auto;">מחק קוד</button>
+        <button type="button" class="btn btn-secondary" data-close="modal-drive">סגור</button>
+        <button id="btn-save-verify-drive" type="button" class="btn btn-primary">שמור ואמת חיבור וקוד גישה</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: ACCESS CODE PROMPT (AUTO-OPENED WHEN NEEDED)
+       ========================================================================= -->
+  <div id="modal-access-prompt" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <div class="modal-title">🔒 הזנת קוד גישה לצוות</div>
+        <button type="button" class="btn-icon" data-close="modal-access-prompt" aria-label="סגור">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="access-prompt-desc" style="font-size:0.9rem; color:var(--text-sec); margin-bottom:12px;">
+          כדי להתחבר ל-Google Drive המשותף, הזן פעם אחת את קוד הגישה של הצוות.
+        </p>
+        <div class="field">
+          <label for="inp-prompt-code">קוד גישה</label>
+          <div class="pw-wrap">
+            <input id="inp-prompt-code" type="password" class="input input-ltr" placeholder="הזן קוד גישה..." autocomplete="off" />
+            <button id="btn-toggle-pw-prompt" type="button" class="pw-toggle" aria-label="הצג או הסתר קוד">👁️</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-access-prompt">ביטול</button>
+        <button id="btn-submit-prompt-code" type="button" class="btn btn-primary">אמת והמשך</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: CLOUD CONFLICT RESOLUTION
+       ========================================================================= -->
+  <div id="modal-conflict" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <div class="modal-title">⚠️ זוהתה גרסה חדשה יותר בענן</div>
+      </div>
+      <div class="modal-body">
+        <div class="banner banner-warn" style="margin-top:0; margin-bottom:12px;" id="conflict-details"></div>
+        <p style="font-size:0.9rem; color:var(--text-sec);">
+          שותף אחר שמר עדכון לניסוי הזה מאז שטענת אותו. כדי לא לדרוס את העבודה שלו בטעות, בחר כיצד להמשיך:
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-conflict">ביטול</button>
+        <button id="btn-conflict-load-cloud" type="button" class="btn btn-outline">⬇️ בטל וטען גרסת ענן</button>
+        <button id="btn-conflict-force" type="button" class="btn btn-danger">⚠️ דרוס ושמור את הגרסה שלי</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 4: PASTE / IMPORT FROM EXCEL
+       ========================================================================= -->
+  <div id="modal-paste" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">📋 ייבוא / הדבקת מדידות מאקסל</div>
+        <button type="button" class="btn-icon" data-close="modal-paste" aria-label="סגור">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.86rem; color:var(--text-sec); margin-bottom:10px;">
+          הדבק עמודת מספרים (שורה לכל חלקה לפי הסדר), או זוגות של <code>מספר_חלקה,ערך</code> (מופרד בטאב או פסיק):
+        </p>
+        <textarea id="txt-paste-data" class="textarea input-ltr" placeholder="101, 14.5&#10;102, 4.2&#10;103, 7.8"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-paste">ביטול</button>
+        <button id="btn-apply-paste" type="button" class="btn btn-primary">ייבא נתונים לספירה</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 5: CONFIRMATION DIALOG
+       ========================================================================= -->
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <div id="confirm-title" class="modal-title">אישור פעולה</div>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-msg" style="font-size:0.94rem; color:var(--text-sec);"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-confirm-cancel" type="button" class="btn btn-secondary">ביטול</button>
+        <button id="btn-confirm-ok" type="button" class="btn btn-danger">אישור</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       JAVASCRIPT APPLICATION
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         1. CONSTANTS & STORAGE KEYS
+         ----------------------------------------------------------------------- */
+      const FIXED_OPERATOR = '123 ניסיון';
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyfG6q9jD4p3_Z43p0inNfCTdZ2Lh2mLN_vCfryes00XVkN10g0R0CKF2qFiM3H0Wtn/exec';
+
+      const STORAGE_LIB_KEY = 'ft_pwa_trials_v3';
+      const STORAGE_GAS_URL_KEY = 'ft_gas_url';
+      const STORAGE_ACCESS_CODE_KEY = 'ft_access_code';
+      const STORAGE_PARTNER_NAME_KEY = 'ft_partner_name';
+      const STORAGE_DRIVE_VERIFIED_KEY = 'ft_drive_verified';
+
+      const PALETTE = ['#64748b', '#1e6b3a', '#0284c7', '#d97706', '#7c3aed', '#dc2626', '#0d9488', '#ea580c'];
+
+      let library = { activeId: null, trials: [] };
+      let state = null;
+      let cloudTrialsCache = [];
+      let activeTab = 'design';
+      let dataViewMode = window.innerWidth <= 768 ? 'cards' : 'table';
+      let activeBlockFilter = 'all';
+      let pendingDriveAction = null;
+      let conflictDriveFileId = null;
+      let confirmFn = null;
+      let toastTimer = null;
+
+      /* -----------------------------------------------------------------------
+         2. COMPLETE GOOGLE APPS SCRIPT (Code.gs) — CLOUD SYNC + EXPORTS
+         ----------------------------------------------------------------------- */
+      const APPS_SCRIPT_CODE = [
+        "const TEAM_ACCESS_CODE = '1234'; // <--- שנה כאן לקוד הגישה הסודי של הצוות שלך",
+        "const ACTIVE_TRIALS_FOLDER_NAME = 'ניסויים פעילים - 123 ניסיון';",
+        "const EXPORTS_FOLDER_NAME = 'דוחות ונתוני ניסויים - 123 ניסיון';",
+        "",
+        "function doGet() {",
+        "  return jsonOut({ ok: true, status: 'Field Trial Cloud API Active' });",
+        "}",
+        "",
+        "function doPost(e) {",
+        "  try {",
+        "    var data = JSON.parse(e.postData.contents);",
+        "    if (!data.accessCode || String(data.accessCode).trim() !== TEAM_ACCESS_CODE) {",
+        "      return jsonOut({ ok: false, authError: true, error: 'קוד גישה שגוי' });",
+        "    }",
+        "    var action = data.action;",
+        "    if (action === 'ping') {",
+        "      return jsonOut({ ok: true, message: 'החיבור וקוד הגישה אומתו בהצלחה!' });",
+        "    }",
+        "    if (action === 'saveTrial') return handleSaveTrial(data);",
+        "    if (action === 'listTrials') return handleListTrials();",
+        "    if (action === 'loadTrial') return handleLoadTrial(data);",
+        "    if (action === 'deleteTrial') return handleDeleteTrial(data);",
+        "    if (action === 'exportSheets') return handleExportSheets(data);",
+        "    if (action === 'exportDocs') return handleExportDocs(data);",
+        "    return jsonOut({ ok: false, error: 'פעולה לא נתמכת: ' + action });",
+        "  } catch (err) {",
+        "    return jsonOut({ ok: false, error: String(err) });",
+        "  }",
+        "}",
+        "",
+        "function getOrCreateFolder(name) {",
+        "  var folders = DriveApp.getFoldersByName(name);",
+        "  if (folders.hasNext()) return folders.next();",
+        "  return DriveApp.createFolder(name);",
+        "}",
+        "",
+        "function jsonOut(obj) {",
+        "  return ContentService.createTextOutput(JSON.stringify(obj))",
+        "    .setMimeType(ContentService.MimeType.JSON);",
+        "}",
+        "",
+        "function sanitizeFileName(str) {",
+        "  return String(str || 'trial').replace(/[\\\\/:*?\"<>|]/g, '_').trim().substring(0, 60);",
+        "}",
+        "",
+        "function findTrialFile(folder, driveFileId, trialId) {",
+        "  if (driveFileId) {",
+        "    try {",
+        "      var f = DriveApp.getFileById(driveFileId);",
+        "      if (f && !f.isTrashed()) return f;",
+        "    } catch (e) {}",
+        "  }",
+        "  var files = folder.getFiles();",
+        "  while (files.hasNext()) {",
+        "    var file = files.next();",
+        "    if (file.getName().indexOf(trialId + '.json') !== -1) return file;",
+        "  }",
+        "  return null;",
+        "}",
+        "",
+        "function handleSaveTrial(data) {",
+        "  var folder = getOrCreateFolder(ACTIVE_TRIALS_FOLDER_NAME);",
+        "  var trial = data.trial;",
+        "  if (!trial || !trial.id) return jsonOut({ ok: false, error: 'חסר מזהה ניסוי' });",
+        "",
+        "  var existing = findTrialFile(folder, data.driveFileId || trial.driveFileId, trial.id);",
+        "  if (existing && !data.force) {",
+        "    try {",
+        "      var currentObj = JSON.parse(existing.getBlob().getDataAsString('UTF-8'));",
+        "      var cloudTs = currentObj.updatedAt || '';",
+        "      var expectedTs = data.expectedUpdatedAt || '';",
+        "      if (cloudTs && expectedTs && cloudTs > expectedTs) {",
+        "        return jsonOut({",
+        "          ok: false,",
+        "          conflict: true,",
+        "          driveFileId: existing.getId(),",
+        "          cloudUpdatedAt: cloudTs,",
+        "          cloudUpdatedBy: currentObj.updatedBy || 'שותף בצוות'",
+        "        });",
+        "      }",
+        "    } catch (e) {}",
+        "  }",
+        "",
+        "  var nowIso = new Date().toISOString();",
+        "  trial.updatedAt = nowIso;",
+        "  trial.updatedBy = data.updatedBy || trial.updatedBy || 'שותף בצוות';",
+        "  var fileName = sanitizeFileName(trial.name) + '__' + trial.id + '.json';",
+        "  var content = JSON.stringify(trial, null, 2);",
+        "",
+        "  var file;",
+        "  if (existing) {",
+        "    existing.setContent(content);",
+        "    existing.setName(fileName);",
+        "    file = existing;",
+        "  } else {",
+        "    file = folder.createFile(fileName, content, MimeType.PLAIN_TEXT);",
+        "  }",
+        "",
+        "  return jsonOut({",
+        "    ok: true,",
+        "    driveFileId: file.getId(),",
+        "    updatedAt: nowIso,",
+        "    folderUrl: folder.getUrl()",
+        "  });",
+        "}",
+        "",
+        "function handleListTrials() {",
+        "  var folder = getOrCreateFolder(ACTIVE_TRIALS_FOLDER_NAME);",
+        "  var files = folder.getFiles();",
+        "  var list = [];",
+        "  while (files.hasNext()) {",
+        "    var f = files.next();",
+        "    if (f.isTrashed() || f.getName().slice(-5) !== '.json') continue;",
+        "    try {",
+        "      var obj = JSON.parse(f.getBlob().getDataAsString('UTF-8'));",
+        "      list.push({",
+        "        driveFileId: f.getId(),",
+        "        id: obj.id || f.getId(),",
+        "        name: obj.name || f.getName(),",
+        "        crop: obj.crop || '',",
+        "        stage: obj.stage || 'העמדה וריסוס',",
+        "        countsCount: (obj.counts || []).length,",
+        "        spraysCount: (obj.sprays || []).length,",
+        "        updatedAt: obj.updatedAt || f.getLastUpdated().toISOString(),",
+        "        updatedBy: obj.updatedBy || ''",
+        "      });",
+        "    } catch (e) {}",
+        "  }",
+        "  list.sort(function (a, b) { return String(b.updatedAt).localeCompare(String(a.updatedAt)); });",
+        "  return jsonOut({ ok: true, trials: list, folderUrl: folder.getUrl() });",
+        "}",
+        "",
+        "function handleLoadTrial(data) {",
+        "  var file = DriveApp.getFileById(data.driveFileId);",
+        "  var trial = JSON.parse(file.getBlob().getDataAsString('UTF-8'));",
+        "  return jsonOut({",
+        "    ok: true,",
+        "    trial: trial,",
+        "    driveFileId: file.getId(),",
+        "    updatedAt: trial.updatedAt || file.getLastUpdated().toISOString()",
+        "  });",
+        "}",
+        "",
+        "function handleDeleteTrial(data) {",
+        "  var file = DriveApp.getFileById(data.driveFileId);",
+        "  file.setTrashed(true);",
+        "  return jsonOut({ ok: true });",
+        "}",
+        "",
+        "function handleExportSheets(data) {",
+        "  var folder = getOrCreateFolder(EXPORTS_FOLDER_NAME);",
+        "  var ss = SpreadsheetApp.create(data.title || 'נתונים גולמיים - ניסוי שדה');",
+        "  var ssFile = DriveApp.getFileById(ss.getId());",
+        "  ssFile.moveTo(folder);",
+        "",
+        "  var metaSheet = ss.getSheets()[0];",
+        "  metaSheet.setName('פרטי הניסוי');",
+        "  metaSheet.setRightToLeft(true);",
+        "  if (data.metaRows && data.metaRows.length) {",
+        "    metaSheet.getRange(1, 1, data.metaRows.length, data.metaRows[0].length).setValues(data.metaRows);",
+        "    metaSheet.getRange(1, 1, 1, data.metaRows[0].length).setFontWeight('bold').setBackground('#e9f5ee');",
+        "  }",
+        "  (data.sheets || []).forEach(function (tab, idx) {",
+        "    var safeName = (tab.name || ('ספירה ' + (idx + 1))).replace(/[\\\\/?*\\[\\]:]/g, ' ').substring(0, 95);",
+        "    var sh = ss.insertSheet(safeName);",
+        "    sh.setRightToLeft(true);",
+        "    if (tab.rows && tab.rows.length) {",
+        "      sh.getRange(1, 1, tab.rows.length, tab.rows[0].length).setValues(tab.rows);",
+        "      sh.getRange(1, 1, 1, tab.rows[0].length).setFontWeight('bold').setBackground('#e9f5ee');",
+        "    }",
+        "  });",
+        "  return jsonOut({ ok: true, url: ss.getUrl(), name: ss.getName() });",
+        "}",
+        "",
+        "function handleExportDocs(data) {",
+        "  var folder = getOrCreateFolder(EXPORTS_FOLDER_NAME);",
+        "  var doc = DocumentApp.create(data.title || 'דוח סיכום ניסוי שדה');",
+        "  var docFile = DriveApp.getFileById(doc.getId());",
+        "  docFile.moveTo(folder);",
+        "",
+        "  var body = doc.getBody();",
+        "  body.clear();",
+        "  function addP(text, heading, bold) {",
+        "    var p = body.appendParagraph(text || '');",
+        "    if (heading) p.setHeading(heading);",
+        "    if (bold) p.setBold(true);",
+        "    p.setAlignment(DocumentApp.HorizontalAlignment.RIGHT);",
+        "  }",
+        "  function addTbl(rows) {",
+        "    if (!rows || !rows.length) return;",
+        "    var tbl = body.appendTable(rows);",
+        "    for (var r = 0; r < tbl.getNumRows(); r++) {",
+        "      for (var c = 0; c < tbl.getRow(r).getNumCells(); c++) {",
+        "        var cell = tbl.getRow(r).getCell(c);",
+        "        if (r === 0) { cell.setBackgroundColor('#e9f5ee'); cell.editAsText().setBold(true); }",
+        "        cell.getChild(0).asParagraph().setAlignment(DocumentApp.HorizontalAlignment.RIGHT);",
+        "      }",
+        "    }",
+        "    body.appendParagraph('');",
+        "  }",
+        "",
+        "  addP(data.docTitle, DocumentApp.ParagraphHeading.HEADING1, true);",
+        "  addP('פרטי הניסוי', DocumentApp.ParagraphHeading.HEADING2, true);",
+        "  addTbl(data.metaTable);",
+        "  if (data.sprayTable && data.sprayTable.length > 1) {",
+        "    addP('מועדי ריסוס', DocumentApp.ParagraphHeading.HEADING2, true);",
+        "    addTbl(data.sprayTable);",
+        "  }",
+        "  if (data.treatmentsTable && data.treatmentsTable.length > 1) {",
+        "    addP('טיפולים ומינונים', DocumentApp.ParagraphHeading.HEADING2, true);",
+        "    addTbl(data.treatmentsTable);",
+        "  }",
+        "  (data.counts || []).forEach(function (cnt) {",
+        "    addP(cnt.header, DocumentApp.ParagraphHeading.HEADING2, true);",
+        "    addP(cnt.subHeader, null, false);",
+        "    addTbl(cnt.summaryTable);",
+        "    if (cnt.chartBase64) {",
+        "      var blob = Utilities.newBlob(Utilities.base64Decode(cnt.chartBase64), 'image/png', 'chart.png');",
+        "      var imgP = body.appendParagraph('');",
+        "      imgP.setAlignment(DocumentApp.HorizontalAlignment.CENTER);",
+        "      var img = imgP.appendInlineImage(blob);",
+        "      if (img.getWidth() > 460) {",
+        "        var ratio = 460 / img.getWidth();",
+        "        img.setWidth(460);",
+        "        img.setHeight(Math.round(img.getHeight() * ratio));",
+        "      }",
+        "    }",
+        "    if (cnt.note) addP(cnt.note, null, true);",
+        "  });",
+        "  doc.saveAndClose();",
+        "  return jsonOut({ ok: true, url: doc.getUrl(), name: doc.getName() });",
+        "}"
+      ].join('\n');
+
+      /* -----------------------------------------------------------------------
+         3. UTILITIES
+         ----------------------------------------------------------------------- */
+      const uid = () => 'tr_' + Math.random().toString(36).slice(2, 10);
+      const esc = (s) => String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+      }
+
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function formatDateTime(iso) {
+        if (!iso) return '—';
+        try {
+          const d = new Date(iso);
+          return d.toLocaleDateString('he-IL') + ' ' + d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+        } catch (e) { return iso; }
+      }
+
+      function openConfirm(title, msg, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-msg').textContent = msg;
+        confirmFn = onOk;
+        document.getElementById('modal-confirm').classList.add('open');
+      }
+
+      function getGasUrl() {
+        const saved = localStorage.getItem(STORAGE_GAS_URL_KEY);
+        return (saved && saved.trim()) ? saved.trim() : DEFAULT_GAS_URL;
+      }
+
+      function getAccessCode() {
+        return (localStorage.getItem(STORAGE_ACCESS_CODE_KEY) || '').trim();
+      }
+
+      function getPartnerName() {
+        return (localStorage.getItem(STORAGE_PARTNER_NAME_KEY) || '').trim();
+      }
+
+      function isDriveVerified() {
+        return localStorage.getItem(STORAGE_DRIVE_VERIFIED_KEY) === '1' && getAccessCode().length > 0;
+      }
+
+      function updateHeaderBadges() {
+        document.getElementById('header-trial-title').textContent = (state && state.name) ? state.name : 'מערכת ניסויי שדה';
+
+        const driveBtn = document.getElementById('btn-drive-status');
+        if (isDriveVerified()) {
+          driveBtn.className = 'btn btn-sm btn-drive-ok';
+          driveBtn.textContent = '🔒 Drive מחובר ✓';
+        } else {
+          driveBtn.className = 'btn btn-sm btn-drive-warn';
+          driveBtn.textContent = '🔒 נדרש קוד גישה';
+        }
+
+        const pill = document.getElementById('header-sync-pill');
+        if (!state) return;
+        if (state.driveFileId && !state.hasUnsyncedChanges) {
+          pill.className = 'sync-pill synced';
+          pill.textContent = '☁️ סונכרן לענן ✓';
+        } else if (state.driveFileId && state.hasUnsyncedChanges) {
+          pill.className = 'sync-pill dirty';
+          pill.textContent = '● שינויים שטרם נשמרו בענן';
+        } else {
+          pill.className = 'sync-pill local';
+          pill.textContent = 'שמור במכשיר בלבד';
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         4. SAMPLE TRIAL & LOCAL PERSISTENCE
+         ----------------------------------------------------------------------- */
+      function createSampleTrial() {
+        const t1 = { id: 't1', name: 'ביקורת (ללא טיפול)', dosage: '—', color: '#64748b' };
+        const t2 = { id: 't2', name: 'תכשיר סטנדרט (גופרית)', dosage: '300 גרם/דונם', color: '#0284c7' };
+        const t3 = { id: 't3', name: 'תכשיר א׳ (מינון נמוך)', dosage: '40 סמ"ק/דונם', color: '#d97706' };
+        const t4 = { id: 't4', name: 'תכשיר א׳ (מינון מלא)', dosage: '60 סמ"ק/דונם', color: '#1e6b3a' };
+
+        const layoutOrder = [
+          [t1.id, t3.id, t4.id, t2.id],
+          [t4.id, t2.id, t1.id, t3.id],
+          [t2.id, t4.id, t3.id, t1.id],
+          [t3.id, t1.id, t2.id, t4.id]
+        ];
+
+        const plots = [];
+        layoutOrder.forEach((row, bIdx) => {
+          row.forEach((trId, pIdx) => {
+            plots.push({ id: uid(), plotNumber: (bIdx + 1) * 100 + (pIdx + 1), block: bIdx + 1, treatmentId: trId });
+          });
+        });
+
+        const c1Values = {};
+        const c2Values = {};
+        const base1 = { t1: [24, 28, 22, 26], t2: [12, 10, 14, 11], t3: [15, 13, 16, 14], t4: [4, 5, 3, 29] }; // 29 = outlier
+        const base2 = { t1: [42, 46, 39, 44], t2: [19, 17, 21, 18], t3: [23, 25, 20, 22], t4: [6, 8, 5, 7] };
+        const idxCounter = { t1: 0, t2: 0, t3: 0, t4: 0 };
+
+        plots.forEach((p) => {
+          const i = idxCounter[p.treatmentId]++;
+          c1Values[p.id] = { value: base1[p.treatmentId][i], excluded: false };
+          c2Values[p.id] = { value: base2[p.treatmentId][i], excluded: false };
+        });
+
+        return {
+          id: uid(),
+          driveFileId: null,
+          lastSyncedAt: null,
+          hasUnsyncedChanges: true,
+          updatedAt: new Date().toISOString(),
+          updatedBy: getPartnerName() || '',
+          name: 'ניסוי הדברת קימחון בגפן יין - 2026',
+          crop: 'גפן יין — קברנה סוביניון',
+          stage: 'ספירה 2+',
+          operator: FIXED_OPERATOR,
+          location: 'כרם ראש פינה — חלקה 4',
+          mapsUrl: 'https://maps.google.com/?q=32.9690,35.5425',
+          appMethod: 'מרסס מפוח',
+          appOther: '',
+          sprayVolume: '100',
+          sprays: [
+            { id: uid(), date: '2026-04-20', note: 'ריסוס ראשון — BBCH 53' },
+            { id: uid(), date: '2026-05-05', note: 'ריסוס שני — חנטה (BBCH 71)' },
+            { id: uid(), date: '2026-05-20', note: 'ריסוס שלישי — גודל אפון (BBCH 75)' }
+          ],
+          designType: 'RCBD',
+          replicates: 4,
+          numberingStyle: 'block100',
+          treatments: [t1, t2, t3, t4],
+          plots,
+          counts: [
+            { id: 'cnt1', name: 'ספירה 1', date: '2026-06-02', pheno: 'BBCH 79 - סגירת אשכול', metric: '% נגיעות באשכול', unit: '%', data: c1Values },
+            { id: 'cnt2', name: 'ספירה 2', date: '2026-06-18', pheno: 'BBCH 81 - בוחל', metric: '% נגיעות באשכול', unit: '%', data: c2Values }
+          ],
+          activeCountId: 'cnt1',
+          analysisCountId: 'cnt1',
+          statTest: 'tukey',
+          alpha: 0.05,
+          chartType: 'bar'
+        };
+      }
+
+      function createEmptyTrial() {
+        const t1 = { id: uid(), name: 'ביקורת', dosage: '—', color: PALETTE[0] };
+        const t2 = { id: uid(), name: 'טיפול 1', dosage: '', color: PALETTE[1] };
+        const t3 = { id: uid(), name: 'טיפול 2', dosage: '', color: PALETTE[2] };
+        const trial = {
+          id: uid(),
+          driveFileId: null,
+          lastSyncedAt: null,
+          hasUnsyncedChanges: true,
+          updatedAt: new Date().toISOString(),
+          updatedBy: getPartnerName() || '',
+          name: 'ניסוי שדה חדש',
+          crop: '',
+          stage: 'העמדה וריסוס',
+          operator: FIXED_OPERATOR,
+          location: '',
+          mapsUrl: '',
+          appMethod: 'מרסס גב',
+          appOther: '',
+          sprayVolume: '100',
+          sprays: [{ id: uid(), date: '', note: 'ריסוס ראשון' }],
+          designType: 'RCBD',
+          replicates: 4,
+          numberingStyle: 'block100',
+          treatments: [t1, t2, t3],
+          plots: [],
+          counts: [{ id: uid(), name: 'ספירה 1', date: '', pheno: '', metric: '% נגיעות', unit: '%', data: {} }],
+          activeCountId: null,
+          analysisCountId: null,
+          statTest: 'tukey',
+          alpha: 0.05,
+          chartType: 'bar'
+        };
+        trial.activeCountId = trial.counts[0].id;
+        trial.analysisCountId = trial.counts[0].id;
+        generateFieldLayout(trial);
+        return trial;
+      }
+
+      function saveLocal(markDirty = true) {
+        if (state) {
+          state.operator = FIXED_OPERATOR;
+          if (markDirty) {
+            state.hasUnsyncedChanges = true;
+            state.updatedAt = new Date().toISOString();
+          }
+          const idx = library.trials.findIndex((t) => t.id === state.id);
+          if (idx >= 0) library.trials[idx] = state;
+          else library.trials.unshift(state);
+          library.activeId = state.id;
+        }
+        try {
+          localStorage.setItem(STORAGE_LIB_KEY, JSON.stringify(library));
+        } catch (e) {}
+        updateHeaderBadges();
+        if (activeTab === 'cloud') renderTab4();
+      }
+
+      function loadLocal() {
+        try {
+          const raw = localStorage.getItem(STORAGE_LIB_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.trials) && parsed.trials.length > 0) {
+              library = parsed;
+              state = library.trials.find((t) => t.id === library.activeId) || library.trials[0];
+              state.operator = FIXED_OPERATOR;
+              if (!state.stage) state.stage = 'העמדה וריסוס';
+              return;
+            }
+          }
+        } catch (e) {}
+        state = createSampleTrial();
+        library = { activeId: state.id, trials: [state] };
+        saveLocal(false);
+      }
+
+      /* -----------------------------------------------------------------------
+         5. RANDOMIZATION & HELPERS
+         ----------------------------------------------------------------------- */
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function generateFieldLayout(target) {
+        const s = target || state;
+        const reps = Math.max(2, Math.min(10, parseInt(s.replicates, 10) || 4));
+        const trIds = s.treatments.map((t) => t.id);
+        const plots = [];
+        let seq = 1;
+
+        if (s.designType === 'RCBD') {
+          for (let b = 1; b <= reps; b++) {
+            shuffle(trIds).forEach((trId, idx) => {
+              const pNum = s.numberingStyle === 'seq1' ? seq++ : (b * 100 + idx + 1);
+              plots.push({ id: uid(), plotNumber: pNum, block: b, treatmentId: trId });
+            });
+          }
+        } else {
+          const pool = [];
+          for (let r = 0; r < reps; r++) trIds.forEach((id) => pool.push(id));
+          shuffle(pool).forEach((trId, idx) => {
+            const b = Math.floor(idx / trIds.length) + 1;
+            const pNum = s.numberingStyle === 'seq1' ? seq++ : (b * 100 + (idx % trIds.length) + 1);
+            plots.push({ id: uid(), plotNumber: pNum, block: b, treatmentId: trId });
+          });
+        }
+
+        s.plots = plots;
+        s.counts.forEach((cnt) => {
+          const nextData = {};
+          plots.forEach((p) => { nextData[p.id] = { value: '', excluded: false }; });
+          cnt.data = nextData;
+        });
+      }
+
+      const getTreatment = (id) => state.treatments.find((t) => t.id === id) || { name: 'טיפול', dosage: '', color: '#64748b' };
+      const getActiveCount = () => state.counts.find((c) => c.id === state.activeCountId) || state.counts[0];
+      const getAnalysisCount = () => state.counts.find((c) => c.id === state.analysisCountId) || state.counts[0];
+      const getAppMethodText = () => state.appMethod === 'אחר' ? (state.appOther || 'אחר') : state.appMethod;
+
+      /* -----------------------------------------------------------------------
+         6. STATISTICS ENGINE (IQR, POOLED MSE, TUKEY-KRAMER, LSD, CLD)
+         ----------------------------------------------------------------------- */
+      function quantile(sorted, p) {
+        const pos = (sorted.length - 1) * p;
+        const base = Math.floor(pos);
+        const rest = pos - base;
+        return sorted[base + 1] !== undefined
+          ? sorted[base] + rest * (sorted[base + 1] - sorted[base])
+          : sorted[base];
+      }
+
+      function detectOutliers(cnt) {
+        const byTr = {};
+        state.plots.forEach((p) => {
+          const entry = cnt.data[p.id];
+          if (!entry || entry.value === '' || entry.value === null || isNaN(Number(entry.value))) return;
+          if (!byTr[p.treatmentId]) byTr[p.treatmentId] = [];
+          byTr[p.treatmentId].push({ plotId: p.id, val: Number(entry.value) });
+        });
+        const flags = {};
+        Object.keys(byTr).forEach((trId) => {
+          const items = byTr[trId];
+          if (items.length < 4) return;
+          const sorted = items.map((x) => x.val).sort((a, b) => a - b);
+          const q1 = quantile(sorted, 0.25);
+          const q3 = quantile(sorted, 0.75);
+          const iqr = q3 - q1;
+          items.forEach((x) => {
+            if (x.val < q1 - 1.5 * iqr || x.val > q3 + 1.5 * iqr) flags[x.plotId] = true;
+          });
+        });
+        return flags;
+      }
+
+      const T_TABLE = {
+        0.05: { 1:12.706,2:4.303,3:3.182,4:2.776,5:2.571,6:2.447,7:2.365,8:2.306,9:2.262,10:2.228,12:2.179,15:2.131,20:2.086,24:2.064,30:2.042,40:2.021,60:2.000,120:1.980,999:1.960 },
+        0.01: { 1:63.657,2:9.925,3:5.841,4:4.604,5:4.032,6:3.707,7:3.499,8:3.355,9:3.250,10:3.169,12:3.055,15:2.947,20:2.845,24:2.797,30:2.750,40:2.704,60:2.660,120:2.617,999:2.576 }
+      };
+
+      function getTCrit(df, alpha) {
+        const tbl = T_TABLE[alpha] || T_TABLE[0.05];
+        const dfs = Object.keys(tbl).map(Number).sort((a, b) => a - b);
+        if (df <= dfs[0]) return tbl[dfs[0]];
+        if (df >= dfs[dfs.length - 1]) return tbl[dfs[dfs.length - 1]];
+        for (let i = 0; i < dfs.length - 1; i++) {
+          if (df >= dfs[i] && df <= dfs[i + 1]) {
+            const f = (df - dfs[i]) / (dfs[i + 1] - dfs[i]);
+            return tbl[dfs[i]] + f * (tbl[dfs[i + 1]] - tbl[dfs[i]]);
+          }
+        }
+        return 1.96;
+      }
+
+      // Studentized Range q critical values for k = 2..12
+      const Q_TABLE = {
+        0.05: {
+          2:  [6.08, 8.33, 9.80, 10.88, 11.74, 12.44, 13.03, 13.54, 13.99, 14.39, 14.75],
+          4:  [3.93, 5.04, 5.76, 6.29,  6.71,  7.05,  7.35,  7.60,  7.83,  8.03,  8.21],
+          6:  [3.46, 4.34, 4.90, 5.31,  5.63,  5.90,  6.12,  6.32,  6.49,  6.65,  6.79],
+          8:  [3.26, 4.04, 4.53, 4.89,  5.17,  5.40,  5.60,  5.77,  5.92,  6.05,  6.18],
+          10: [3.15, 3.88, 4.33, 4.65,  4.91,  5.12,  5.31,  5.46,  5.60,  5.72,  5.83],
+          12: [3.08, 3.77, 4.20, 4.51,  4.75,  4.95,  5.12,  5.27,  5.40,  5.51,  5.62],
+          15: [3.01, 3.67, 4.08, 4.37,  4.60,  4.78,  4.94,  5.08,  5.20,  5.31,  5.40],
+          20: [2.95, 3.58, 3.96, 4.23,  4.45,  4.62,  4.77,  4.90,  5.01,  5.11,  5.20],
+          30: [2.89, 3.49, 3.85, 4.10,  4.30,  4.46,  4.60,  4.72,  4.82,  4.92,  5.00],
+          60: [2.83, 3.40, 3.74, 3.98,  4.16,  4.31,  4.44,  4.55,  4.65,  4.73,  4.81],
+          120:[2.80, 3.36, 3.69, 3.92,  4.10,  4.24,  4.36,  4.47,  4.56,  4.64,  4.71]
+        },
+        0.01: {
+          2:  [14.04, 19.02, 22.29, 24.72, 26.63, 28.20, 29.53, 30.68, 31.69, 32.59, 33.40],
+          4:  [6.51,  8.12,  9.17,  9.96,  10.58, 11.10, 11.55, 11.93, 12.27, 12.57, 12.84],
+          6:  [5.24,  6.33,  7.03,  7.56,  7.97,  8.32,  8.61,  8.87,  9.10,  9.30,  9.48],
+          8:  [4.75,  5.64,  6.20,  6.63,  6.96,  7.24,  7.47,  7.68,  7.86,  8.03,  8.18],
+          10: [4.48,  5.27,  5.77,  6.14,  6.43,  6.67,  6.88,  7.06,  7.21,  7.36,  7.49],
+          12: [4.32,  5.05,  5.50,  5.84,  6.10,  6.32,  6.51,  6.67,  6.81,  6.94,  7.06],
+          15: [4.17,  4.84,  5.25,  5.56,  5.80,  5.99,  6.16,  6.31,  6.44,  6.55,  6.66],
+          20: [4.02,  4.64,  5.02,  5.29,  5.51,  5.69,  5.84,  5.97,  6.09,  6.19,  6.28],
+          30: [3.89,  4.45,  4.80,  5.05,  5.24,  5.40,  5.54,  5.65,  5.76,  5.85,  5.93],
+          60: [3.76,  4.28,  4.60,  4.82,  4.99,  5.13,  5.25,  5.36,  5.45,  5.53,  5.60],
+          120:[3.70,  4.20,  4.50,  4.71,  4.87,  5.01,  5.12,  5.21,  5.30,  5.37,  5.44]
+        }
+      };
+
+      function getQCrit(k, df, alpha) {
+        const tbl = Q_TABLE[alpha] || Q_TABLE[0.05];
+        const idx = Math.max(0, Math.min(10, k - 2));
+        const dfs = Object.keys(tbl).map(Number).sort((a, b) => a - b);
+        if (df <= dfs[0]) return tbl[dfs[0]][idx];
+        if (df >= dfs[dfs.length - 1]) return tbl[dfs[dfs.length - 1]][idx];
+        for (let i = 0; i < dfs.length - 1; i++) {
+          if (df >= dfs[i] && df <= dfs[i + 1]) {
+            const f = (df - dfs[i]) / (dfs[i + 1] - dfs[i]);
+            return tbl[dfs[i]][idx] + f * (tbl[dfs[i + 1]][idx] - tbl[dfs[i]][idx]);
+          }
+        }
+        return tbl[120][idx];
+      }
+
+      function assignSignificanceLetters(n, nonSigMatrix) {
+        const cliques = [];
+        function bronKerbosch(R, P, X) {
+          if (P.length === 0 && X.length === 0) { cliques.push(R.slice()); return; }
+          const Pcopy = P.slice();
+          for (const v of Pcopy) {
+            const nbrs = [];
+            for (let u = 0; u < n; u++) if (u !== v && nonSigMatrix[v][u]) nbrs.push(u);
+            bronKerbosch(R.concat([v]), P.filter((x) => nbrs.includes(x)), X.filter((x) => nbrs.includes(x)));
+            P = P.filter((x) => x !== v);
+            X.push(v);
+          }
+        }
+        bronKerbosch([], Array.from({ length: n }, (_, i) => i), []);
+        cliques.sort((a, b) => Math.min(...a) - Math.min(...b));
+        const letters = Array(n).fill('');
+        const alphaChars = 'abcdefghijklmnopqrstuvwxyz';
+        cliques.forEach((clq, idx) => {
+          const ch = alphaChars[idx] || ('z' + idx);
+          clq.forEach((node) => { letters[node] += ch; });
+        });
+        return letters;
+      }
+
+      function computeAnalysis(cnt) {
+        const test = state.statTest || 'tukey';
+        const alpha = Number(state.alpha) || 0.05;
+        const activeObs = [];
+        let excludedCount = 0;
+
+        state.plots.forEach((p) => {
+          const entry = cnt.data[p.id];
+          if (!entry || entry.value === '' || entry.value === null || isNaN(Number(entry.value))) return;
+          if (entry.excluded) { excludedCount++; return; }
+          activeObs.push({ plotId: p.id, block: p.block, treatmentId: p.treatmentId, val: Number(entry.value) });
+        });
+
+        const groups = state.treatments.map((tr) => {
+          const vals = activeObs.filter((o) => o.treatmentId === tr.id).map((o) => o.val);
+          const n = vals.length;
+          const mean = n ? vals.reduce((a, b) => a + b, 0) / n : null;
+          const variance = n > 1 ? vals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (n - 1) : 0;
+          const sd = n > 1 ? Math.sqrt(variance) : 0;
+          const se = n > 1 ? sd / Math.sqrt(n) : 0;
+          return { tr, vals, n, mean, sd, se, letter: '—' };
+        }).filter((g) => g.n > 0);
+
+        if (groups.length < 2 || activeObs.length <= groups.length) {
+          return { valid: false, activeCount: activeObs.length, excludedCount, groups, pairs: [], hasSig: false };
+        }
+
+        groups.sort((a, b) => b.mean - a.mean);
+
+        const grandMean = activeObs.reduce((a, b) => a + b.val, 0) / activeObs.length;
+        const k = groups.length;
+        const N = activeObs.length;
+        let ssError = 0;
+        let dfError = N - k;
+
+        const blockCounts = {};
+        activeObs.forEach((o) => { blockCounts[o.block] = (blockCounts[o.block] || 0) + 1; });
+        const blocks = Object.keys(blockCounts);
+        const isBalancedRCBD = state.designType === 'RCBD' && blocks.length >= 2 &&
+          blocks.every((b) => blockCounts[b] === k) && groups.every((g) => g.n === blocks.length);
+
+        if (isBalancedRCBD) {
+          let ssTotal = 0; activeObs.forEach((o) => { ssTotal += Math.pow(o.val - grandMean, 2); });
+          let ssTr = 0; groups.forEach((g) => { ssTr += g.n * Math.pow(g.mean - grandMean, 2); });
+          let ssBlk = 0;
+          blocks.forEach((b) => {
+            const bObs = activeObs.filter((o) => String(o.block) === String(b));
+            const bMean = bObs.reduce((a, x) => a + x.val, 0) / bObs.length;
+            ssBlk += bObs.length * Math.pow(bMean - grandMean, 2);
+          });
+          ssError = Math.max(0, ssTotal - ssTr - ssBlk);
+          dfError = (k - 1) * (blocks.length - 1);
+        } else {
+          groups.forEach((g) => g.vals.forEach((v) => { ssError += Math.pow(v - g.mean, 2); }));
+          dfError = N - k;
+        }
+
+        const mse = dfError > 0 ? ssError / dfError : 0;
+        const qCrit = getQCrit(k, Math.max(2, dfError), alpha);
+        const tCrit = getTCrit(Math.max(2, dfError), alpha);
+
+        const nonSigMatrix = Array.from({ length: k }, () => Array(k).fill(true));
+        const pairs = [];
+        let hasSig = false;
+
+        for (let i = 0; i < k; i++) {
+          for (let j = i + 1; j < k; j++) {
+            const diff = Math.abs(groups[i].mean - groups[j].mean);
+            const seDiff = Math.sqrt(mse * (1 / groups[i].n + 1 / groups[j].n));
+            const crit = test === 'tukey'
+              ? qCrit * Math.sqrt((mse / 2) * (1 / groups[i].n + 1 / groups[j].n))
+              : tCrit * seDiff;
+            const sig = mse === 0 ? diff > 1e-9 : diff > crit;
+            if (sig) { nonSigMatrix[i][j] = false; nonSigMatrix[j][i] = false; hasSig = true; }
+            pairs.push({ a: groups[i].tr.name, b: groups[j].tr.name, diff, crit, sig });
+          }
+        }
+
+        const letters = assignSignificanceLetters(k, nonSigMatrix);
+        groups.forEach((g, idx) => { g.letter = letters[idx]; });
+
+        return {
+          valid: true,
+          activeCount: activeObs.length,
+          excludedCount,
+          groups,
+          pairs,
+          hasSig,
+          testName: test === 'tukey' ? 'Tukey-Kramer HSD' : "Fisher's LSD",
+          alpha
+        };
+      }
+
+      /* -----------------------------------------------------------------------
+         7. HIGH-DPI CANVAS CHART RENDERER
+         ----------------------------------------------------------------------- */
+      function drawChart(canvas, cnt, analysis) {
+        const dpr = window.devicePixelRatio || 2;
+        const W = 760, H = 420;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        if (!analysis.valid) {
+          ctx.fillStyle = '#6b7c72';
+          ctx.font = 'bold 16px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('אין מספיק נתונים פעילים להצגת גרף (נדרשים לפחות 2 טיפולים עם מדידות)', W / 2, H / 2);
+          return;
+        }
+
+        const pad = { top: 56, right: 40, bottom: 86, left: 74 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        ctx.fillStyle = '#142219';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${cnt.name} — ${cnt.metric || 'מדד'}${cnt.unit ? ' (' + cnt.unit + ')' : ''}`, W / 2, 26);
+
+        ctx.fillStyle = '#485b50';
+        ctx.font = '12px sans-serif';
+        ctx.fillText(`${analysis.testName} | α = ${analysis.alpha}${cnt.pheno ? ' | ' + cnt.pheno : ''}`, W / 2, 44);
+
+        let maxVal = 0;
+        analysis.groups.forEach((g) => {
+          const top = state.chartType === 'dot' ? Math.max(...g.vals, g.mean + g.se) : (g.mean + g.se);
+          if (top > maxVal) maxVal = top;
+        });
+        maxVal = maxVal <= 0 ? 10 : maxVal * 1.24;
+
+        ctx.strokeStyle = '#e5ece8';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#485b50';
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'right';
+        for (let i = 0; i <= 5; i++) {
+          const val = (maxVal / 5) * i;
+          const y = pad.top + plotH - (val / maxVal) * plotH;
+          ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+          ctx.fillText(val.toFixed(val >= 10 ? 0 : 1), pad.left - 8, y + 4);
+        }
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(20, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = '#142219';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${cnt.metric || 'ערך'}${cnt.unit ? ' (' + cnt.unit + ')' : ''}`, 0, 0);
+        ctx.restore();
+
+        const nG = analysis.groups.length;
+        const slotW = plotW / nG;
+        const barW = Math.min(72, slotW * 0.56);
+
+        analysis.groups.forEach((g, idx) => {
+          const cx = pad.left + slotW * idx + slotW / 2;
+          const yMean = pad.top + plotH - (g.mean / maxVal) * plotH;
+          const yTop = pad.top + plotH - ((g.mean + g.se) / maxVal) * plotH;
+          const yBot = pad.top + plotH - (Math.max(0, g.mean - g.se) / maxVal) * plotH;
+
+          if (state.chartType === 'bar') {
+            ctx.fillStyle = g.tr.color || '#1e6b3a';
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(cx - barW / 2, yMean, barW, pad.top + plotH - yMean, [6, 6, 0, 0]);
+            else ctx.rect(cx - barW / 2, yMean, barW, pad.top + plotH - yMean);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = g.tr.color || '#1e6b3a';
+            g.vals.forEach((v, vi) => {
+              const jitter = (vi - (g.vals.length - 1) / 2) * 10;
+              const vy = pad.top + plotH - (v / maxVal) * plotH;
+              ctx.beginPath(); ctx.arc(cx + jitter, vy, 5, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.strokeStyle = '#142219';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(cx - barW / 2.5, yMean); ctx.lineTo(cx + barW / 2.5, yMean); ctx.stroke();
+          }
+
+          ctx.strokeStyle = '#142219';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(cx, yTop); ctx.lineTo(cx, yBot);
+          ctx.moveTo(cx - 7, yTop); ctx.lineTo(cx + 7, yTop);
+          ctx.moveTo(cx - 7, yBot); ctx.lineTo(cx + 7, yBot);
+          ctx.stroke();
+
+          ctx.fillStyle = '#142219';
+          ctx.font = 'bold 15px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(g.letter, cx, Math.max(pad.top + 12, yTop - 10));
+
+          ctx.font = 'bold 12px sans-serif';
+          const label = g.tr.name;
+          if (label.length > 16) {
+            const mid = Math.ceil(label.length / 2);
+            ctx.fillText(label.slice(0, mid), cx, pad.top + plotH + 20);
+            ctx.fillText(label.slice(mid), cx, pad.top + plotH + 36);
+          } else {
+            ctx.fillText(label, cx, pad.top + plotH + 22);
+          }
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         8. CLOUD API HELPER (Google Apps Script POST text/plain)
+         ----------------------------------------------------------------------- */
+      function openAccessPrompt(msg, onReady) {
+        pendingDriveAction = onReady;
+        document.getElementById('access-prompt-desc').textContent = msg;
+        const inp = document.getElementById('inp-prompt-code');
+        inp.value = getAccessCode();
+        inp.type = 'password';
+        document.getElementById('modal-access-prompt').classList.add('open');
+        setTimeout(() => inp.focus(), 80);
+      }
+
+      async function callGasApi(action, payloadObj = {}) {
+        const code = getAccessCode();
+        if (!code) {
+          return { needAuth: true };
+        }
+        const resp = await fetch(getGasUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow',
+          body: JSON.stringify({ action, accessCode: code, ...payloadObj })
+        });
+        const json = await resp.json();
+        if (json.authError || json.unauthorized) {
+          localStorage.setItem(STORAGE_DRIVE_VERIFIED_KEY, '0');
+          updateHeaderBadges();
+          return { authError: true, error: json.error || 'קוד גישה שגוי' };
+        }
+        return json;
+      }
+
+      async function saveActiveTrialToCloud(force = false, triggerBtn = null) {
+        if (!getAccessCode()) {
+          openAccessPrompt('כדי לשמור את הניסוי ב-Google Drive המשותף, הזן את קוד הגישה של הצוות:', () => {
+            saveActiveTrialToCloud(force, triggerBtn);
+          });
+          return;
+        }
+
+        const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
+        if (triggerBtn) {
+          triggerBtn.disabled = true;
+          triggerBtn.innerHTML = '<span class="spinner"></span> שומר בענן...';
+        }
+
+        try {
+          const partner = getPartnerName() || 'שותף בצוות';
+          const trialCopy = JSON.parse(JSON.stringify(state));
+          trialCopy.operator = FIXED_OPERATOR;
+          trialCopy.updatedBy = partner;
+
+          const res = await callGasApi('saveTrial', {
+            trial: trialCopy,
+            driveFileId: state.driveFileId || null,
+            expectedUpdatedAt: state.lastSyncedAt || null,
+            updatedBy: partner,
+            force: !!force
+          });
+
+          if (res.authError) {
+            openAccessPrompt('קוד הגישה שגוי. הזן את קוד הגישה הנכון של הצוות:', () => saveActiveTrialToCloud(force, triggerBtn));
+            return;
+          }
+
+          if (res.conflict) {
+            conflictDriveFileId = res.driveFileId || state.driveFileId;
+            document.getElementById('conflict-details').innerHTML =
+              `עודכן לאחרונה בענן ע"י <strong>${esc(res.cloudUpdatedBy || 'שותף בצוות')}</strong> בתאריך <strong>${esc(formatDateTime(res.cloudUpdatedAt))}</strong>.`;
+            document.getElementById('modal-conflict').classList.add('open');
+            return;
+          }
+
+          if (!res.ok) throw new Error(res.error || 'שגיאה בשמירה לענן');
+
+          state.driveFileId = res.driveFileId;
+          state.lastSyncedAt = res.updatedAt;
+          state.updatedAt = res.updatedAt;
+          state.updatedBy = partner;
+          state.hasUnsyncedChanges = false;
+          localStorage.setItem(STORAGE_DRIVE_VERIFIED_KEY, '1');
+          saveLocal(false);
+          showToast('הניסוי נשמר וסונכרן בענן ✓');
+          if (activeTab === 'cloud') fetchCloudTrialsList(false);
+        } catch (err) {
+          showToast('שגיאה בשמירה לענן: ' + err.message);
+        } finally {
+          if (triggerBtn) {
+            triggerBtn.disabled = false;
+            triggerBtn.innerHTML = origHtml;
+          }
+        }
+      }
+
+      async function fetchCloudTrialsList(showFeedback = true) {
+        if (!getAccessCode()) {
+          if (showFeedback) {
+            openAccessPrompt('כדי לטעון ניסויים פעילים מהענן, הזן את קוד הגישה של הצוות:', () => fetchCloudTrialsList(true));
+          }
+          return;
+        }
+        const listEl = document.getElementById('cloud-trials-list');
+        listEl.innerHTML = '<div class="banner banner-info" style="margin-top:0;"><span class="spinner spinner-dark"></span> טוען ניסויים פעילים מ-Google Drive...</div>';
+
+        try {
+          const res = await callGasApi('listTrials');
+          if (res.authError) {
+            listEl.innerHTML = '<div class="banner banner-danger" style="margin-top:0;">קוד גישה שגוי — לחץ על "נדרש קוד גישה" בראש המסך.</div>';
+            return;
+          }
+          if (!res.ok) throw new Error(res.error || 'שגיאה בטעינת רשימת הניסויים');
+
+          localStorage.setItem(STORAGE_DRIVE_VERIFIED_KEY, '1');
+          updateHeaderBadges();
+          cloudTrialsCache = res.trials || [];
+          if (res.folderUrl) {
+            const link = document.getElementById('link-cloud-folder');
+            link.href = res.folderUrl;
+            link.classList.remove('hidden');
+          }
+          renderCloudTrialsList();
+          if (showFeedback) showToast(`נטענו ${cloudTrialsCache.length} ניסויים מהענן ✓`);
+        } catch (err) {
+          listEl.innerHTML = `<div class="banner banner-danger" style="margin-top:0;">שגיאה בטעינה מהענן: ${esc(err.message)}</div>`;
+        }
+      }
+
+      async function loadTrialFromCloud(driveFileId) {
+        showToast('טוען ניסוי מהענן...');
+        try {
+          const res = await callGasApi('loadTrial', { driveFileId });
+          if (res.authError) {
+            openAccessPrompt('קוד הגישה שגוי. הזן קוד גישה:', () => loadTrialFromCloud(driveFileId));
+            return;
+          }
+          if (!res.ok || !res.trial) throw new Error(res.error || 'שגיאה בטעינת הניסוי');
+
+          const loaded = res.trial;
+          loaded.driveFileId = res.driveFileId || driveFileId;
+          loaded.lastSyncedAt = res.updatedAt || loaded.updatedAt;
+          loaded.hasUnsyncedChanges = false;
+          loaded.operator = FIXED_OPERATOR;
+          if (!loaded.stage) loaded.stage = 'העמדה וריסוס';
+
+          const existingIdx = library.trials.findIndex((t) => t.id === loaded.id || (t.driveFileId && t.driveFileId === loaded.driveFileId));
+          if (existingIdx >= 0) library.trials[existingIdx] = loaded;
+          else library.trials.unshift(loaded);
+
+          state = loaded;
+          saveLocal(false);
+          renderAll();
+          switchTab('design');
+          showToast(`הניסוי "${loaded.name}" נטען מהענן בהצלחה ✓`);
+        } catch (err) {
+          showToast('שגיאה בטעינה: ' + err.message);
+        }
+      }
+
+      async function deleteTrialFromCloud(driveFileId, name) {
+        openConfirm('העברה לאשפה בדרייב', `להעביר את הניסוי "${name}" לאשפה ב-Google Drive?`, async () => {
+          try {
+            const res = await callGasApi('deleteTrial', { driveFileId });
+            if (!res.ok) throw new Error(res.error || 'שגיאה במחיקה');
+            cloudTrialsCache = cloudTrialsCache.filter((t) => t.driveFileId !== driveFileId);
+            renderCloudTrialsList();
+            showToast('הניסוי הועבר לאשפה בדרייב');
+          } catch (err) {
+            showToast('שגיאה במחיקה: ' + err.message);
+          }
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         9. RENDERING ALL 4 TABS
+         ----------------------------------------------------------------------- */
+      function renderAll() {
+        updateHeaderBadges();
+        renderTab1();
+        renderTab2();
+        renderTab3();
+        renderTab4();
+      }
+
+      function renderTab1() {
+        document.getElementById('inp-trial-name').value = state.name || '';
+        document.getElementById('inp-crop').value = state.crop || '';
+        document.getElementById('sel-trial-stage').value = state.stage || 'העמדה וריסוס';
+        document.getElementById('inp-operator').value = FIXED_OPERATOR;
+        document.getElementById('inp-location').value = state.location || '';
+        document.getElementById('inp-maps-url').value = state.mapsUrl || '';
+        document.getElementById('sel-app-method').value = state.appMethod || 'מרסס גב';
+        document.getElementById('inp-app-other').value = state.appOther || '';
+        document.getElementById('wrap-app-other').classList.toggle('hidden', state.appMethod !== 'אחר');
+        document.getElementById('inp-spray-vol').value = state.sprayVolume || '';
+        document.getElementById('sel-design-type').value = state.designType || 'RCBD';
+        document.getElementById('inp-replicates').value = state.replicates || 4;
+        document.getElementById('sel-numbering').value = state.numberingStyle || 'block100';
+
+        document.getElementById('sprays-list').innerHTML = state.sprays.map((sp, idx) => `
+          <div class="list-row">
+            <span class="badge badge-ok">#${idx + 1}</span>
+            <input type="date" class="input" data-spray-date="${sp.id}" value="${esc(sp.date)}" />
+            <input type="text" class="input" data-spray-note="${sp.id}" value="${esc(sp.note)}" placeholder="הערה (למשל: ריסוס ראשון - פריחה)" />
+            <button type="button" class="btn-icon no-print" data-del-spray="${sp.id}" title="מחק מועד">🗑️</button>
+          </div>
+        `).join('');
+
+        document.getElementById('treatments-list').innerHTML = state.treatments.map((tr) => `
+          <div class="list-row">
+            <input type="color" class="color-input" data-tr-color="${tr.id}" value="${esc(tr.color)}" />
+            <input type="text" class="input" data-tr-name="${tr.id}" value="${esc(tr.name)}" placeholder="שם הטיפול" />
+            <input type="text" class="input" data-tr-dose="${tr.id}" value="${esc(tr.dosage)}" placeholder="מינון (אופציונלי)" />
+            <button type="button" class="btn-icon" data-del-tr="${tr.id}" title="מחק טיפול">🗑️</button>
+          </div>
+        `).join('');
+
+        renderFieldMap();
+      }
+
+      function renderFieldMap() {
+        document.getElementById('map-summary-subtitle').textContent =
+          `${state.designType} | ${state.treatments.length} טיפולים × ${state.replicates} חזרות = ${state.plots.length} חלקות`;
+
+        document.getElementById('map-legend').innerHTML = state.treatments.map((tr) => `
+          <span class="legend-item">
+            <span class="legend-swatch" style="background:${esc(tr.color)}"></span>
+            ${esc(tr.name)}${tr.dosage && tr.dosage !== '—' ? ' (' + esc(tr.dosage) + ')' : ''}
+          </span>
+        `).join('');
+
+        const blocks = [...new Set(state.plots.map((p) => p.block))].sort((a, b) => a - b);
+        document.getElementById('field-map-container').innerHTML = blocks.map((b) => {
+          const bPlots = state.plots.filter((p) => p.block === b);
+          return `
+            <div class="block-group">
+              <div class="block-title">${state.designType === 'RCBD' ? 'בלוק ' + b : 'שורה ' + b}</div>
+              <div class="plots-grid">
+                ${bPlots.map((p) => {
+                  const tr = getTreatment(p.treatmentId);
+                  return `
+                    <div class="plot-card" style="border-right-color:${esc(tr.color)}">
+                      <div class="plot-num">חלקה ${p.plotNumber}</div>
+                      <div class="plot-tr-name">${esc(tr.name)}</div>
+                      ${tr.dosage && tr.dosage !== '—' ? `<div class="plot-tr-dose">${esc(tr.dosage)}</div>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderTab2() {
+        const cnt = getActiveCount();
+        state.activeCountId = cnt.id;
+
+        document.getElementById('counts-pills').innerHTML = state.counts.map((c) => `
+          <button type="button" class="pill ${c.id === cnt.id ? 'active' : ''}" data-select-count="${c.id}">
+            ${esc(c.name)}${c.date ? ' (' + esc(c.date) + ')' : ''}
+          </button>
+        `).join('');
+
+        document.getElementById('inp-count-date').value = cnt.date || '';
+        document.getElementById('inp-count-pheno').value = cnt.pheno || '';
+        document.getElementById('inp-count-metric').value = cnt.metric || '';
+        document.getElementById('inp-count-unit').value = cnt.unit || '';
+
+        document.getElementById('btn-mode-cards').className = 'btn btn-sm ' + (dataViewMode === 'cards' ? 'btn-primary' : 'btn-secondary');
+        document.getElementById('btn-mode-table').className = 'btn btn-sm ' + (dataViewMode === 'table' ? 'btn-primary' : 'btn-secondary');
+
+        const blocks = [...new Set(state.plots.map((p) => p.block))].sort((a, b) => a - b);
+        document.getElementById('block-filter-bar').innerHTML =
+          `<button type="button" class="pill ${activeBlockFilter === 'all' ? 'active' : ''}" data-block-filter="all">הכל (${state.plots.length})</button>` +
+          blocks.map((b) => `<button type="button" class="pill ${String(activeBlockFilter) === String(b) ? 'active' : ''}" data-block-filter="${b}">בלוק ${b}</button>`).join('');
+
+        const outliers = detectOutliers(cnt);
+        let filled = 0, outlierCount = 0;
+        state.plots.forEach((p) => {
+          const e = cnt.data[p.id];
+          if (e && e.value !== '' && e.value !== null && !isNaN(Number(e.value))) filled++;
+          if (outliers[p.id]) outlierCount++;
+        });
+
+        const pct = state.plots.length ? Math.round((filled / state.plots.length) * 100) : 0;
+        document.getElementById('progress-text').textContent = `הוזנו ${filled} מתוך ${state.plots.length} חלקות (${pct}%)`;
+        document.getElementById('progress-fill').style.width = pct + '%';
+        document.getElementById('outlier-summary-text').innerHTML = outlierCount > 0
+          ? `<span class="badge badge-warn">⚠️ זוהו ${outlierCount} חריגים</span>`
+          : `<span class="badge badge-ok">ללא חריגים ✓</span>`;
+
+        const visiblePlots = activeBlockFilter === 'all'
+          ? state.plots
+          : state.plots.filter((p) => String(p.block) === String(activeBlockFilter));
+
+        const container = document.getElementById('data-entry-container');
+
+        if (dataViewMode === 'cards') {
+          container.innerHTML = `<div class="field-cards-grid">${visiblePlots.map((p, idx) => {
+            const tr = getTreatment(p.treatmentId);
+            const e = cnt.data[p.id] || { value: '', excluded: false };
+            const isOut = !!outliers[p.id];
+            return `
+              <div class="entry-card ${e.excluded ? 'excluded' : ''} ${isOut ? 'outlier' : ''}" style="border-right-color:${esc(tr.color)}">
+                <div class="entry-card-top">
+                  <div>
+                    <span class="plot-num">חלקה ${p.plotNumber} · בלוק ${p.block}</span>
+                    <div class="plot-tr-name">${esc(tr.name)}</div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                    ${isOut ? '<span class="badge badge-warn">⚠️ חריג</span>' : ''}
+                    ${e.excluded ? '<span class="badge badge-danger">מנוטרל</span>' : ''}
+                  </div>
+                </div>
+                <div class="entry-card-bottom">
+                  <input type="number" step="any" inputmode="decimal" class="input" data-plot-val="${p.id}" data-plot-idx="${idx}" value="${esc(e.value)}" placeholder="הזן ערך (${esc(cnt.unit || '')})" />
+                  <button type="button" class="btn btn-sm ${e.excluded ? 'btn-outline' : 'btn-secondary'}" data-toggle-excl="${p.id}">
+                    ${e.excluded ? 'הפעל' : 'נטרל'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}</div>`;
+        } else {
+          container.innerHTML = `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>חלקה</th>
+                    <th>בלוק</th>
+                    <th>טיפול</th>
+                    <th>${esc(cnt.metric || 'ערך')} ${cnt.unit ? '(' + esc(cnt.unit) + ')' : ''}</th>
+                    <th>סטטוס</th>
+                    <th>פעולה</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${visiblePlots.map((p, idx) => {
+                    const tr = getTreatment(p.treatmentId);
+                    const e = cnt.data[p.id] || { value: '', excluded: false };
+                    const isOut = !!outliers[p.id];
+                    return `
+                      <tr class="${e.excluded ? 'row-excluded' : ''} ${isOut ? 'row-outlier' : ''}">
+                        <td><strong>${p.plotNumber}</strong></td>
+                        <td>${p.block}</td>
+                        <td>
+                          <span class="legend-swatch" style="display:inline-block; background:${esc(tr.color)}; margin-left:6px; vertical-align:middle;"></span>
+                          ${esc(tr.name)}
+                        </td>
+                        <td style="width:160px;">
+                          <input type="number" step="any" inputmode="decimal" class="input" style="min-height:38px;" data-plot-val="${p.id}" data-plot-idx="${idx}" value="${esc(e.value)}" />
+                        </td>
+                        <td>
+                          ${isOut ? '<span class="badge badge-warn">⚠️ חריג</span> ' : ''}
+                          ${e.excluded ? '<span class="badge badge-danger">מנוטרל</span>' : '<span class="badge badge-ok">פעיל</span>'}
+                        </td>
+                        <td>
+                          <button type="button" class="btn btn-sm ${e.excluded ? 'btn-outline' : 'btn-secondary'}" data-toggle-excl="${p.id}">
+                            ${e.excluded ? 'הפעל' : 'נטרל'}
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+      }
+
+      function renderTab3() {
+        const cnt = getAnalysisCount();
+        state.analysisCountId = cnt.id;
+
+        document.getElementById('sel-analysis-count').innerHTML = state.counts.map((c) =>
+          `<option value="${c.id}" ${c.id === cnt.id ? 'selected' : ''}>${esc(c.name)}${c.date ? ' (' + esc(c.date) + ')' : ''}</option>`
+        ).join('');
+        document.getElementById('sel-stat-test').value = state.statTest || 'tukey';
+        document.getElementById('sel-alpha').value = String(state.alpha || 0.05);
+        document.getElementById('sel-chart-type').value = state.chartType || 'bar';
+
+        const res = computeAnalysis(cnt);
+        const high = res.valid ? res.groups[0] : null;
+        const low = res.valid ? res.groups[res.groups.length - 1] : null;
+
+        document.getElementById('analysis-kpis').innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">חלקות פעילות</div>
+            <div class="kpi-value">${res.activeCount}</div>
+            <div class="kpi-sub">${res.excludedCount} מנוטרלות</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">ממוצע גבוה ביותר</div>
+            <div class="kpi-value">${high ? high.mean.toFixed(2) + ' ' + esc(cnt.unit || '') : '—'}</div>
+            <div class="kpi-sub">${high ? esc(high.tr.name) : ''}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">ממוצע נמוך ביותר</div>
+            <div class="kpi-value">${low ? low.mean.toFixed(2) + ' ' + esc(cnt.unit || '') : '—'}</div>
+            <div class="kpi-sub">${low ? esc(low.tr.name) : ''}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">הבדלים מובהקים</div>
+            <div class="kpi-value" style="color:${res.hasSig ? 'var(--primary)' : 'var(--muted)'}">
+              ${res.valid ? (res.hasSig ? 'כן — מובהק ✓' : 'לא נמצאו') : '—'}
+            </div>
+            <div class="kpi-sub">${res.valid ? res.testName + ' (α=' + res.alpha + ')' : ''}</div>
+          </div>
+        `;
+
+        document.getElementById('analysis-table-sub').textContent =
+          `${cnt.name}${cnt.date ? ' | ' + cnt.date : ''}${cnt.pheno ? ' | ' + cnt.pheno : ''} | מדד: ${cnt.metric || '—'}`;
+
+        const warnEl = document.getElementById('analysis-warning');
+        if (!res.valid) {
+          warnEl.className = 'banner banner-warn';
+          warnEl.textContent = 'יש להזין לפחות 2 טיפולים עם מדידות פעילות כדי להריץ את הניתוח הסטטיסטי.';
+        } else {
+          warnEl.className = 'hidden';
+        }
+
+        document.getElementById('summary-table-body').innerHTML = res.groups.map((g) => `
+          <tr>
+            <td>
+              <span class="legend-swatch" style="display:inline-block; background:${esc(g.tr.color)}; margin-left:6px; vertical-align:middle;"></span>
+              <strong>${esc(g.tr.name)}</strong>
+            </td>
+            <td>${esc(g.tr.dosage || '—')}</td>
+            <td>${g.n}</td>
+            <td><strong>${g.mean.toFixed(2)}</strong> ± ${g.se.toFixed(2)}</td>
+            <td>${g.sd.toFixed(2)}</td>
+            <td><span class="badge badge-sig">${esc(g.letter)}</span></td>
+          </tr>
+        `).join('');
+
+        document.getElementById('pairwise-table-body').innerHTML = res.pairs.map((p) => `
+          <tr>
+            <td>${esc(p.a)} <strong>מול</strong> ${esc(p.b)}</td>
+            <td>${p.diff.toFixed(2)}</td>
+            <td>${p.crit.toFixed(2)}</td>
+            <td>${p.sig ? '<span class="badge badge-ok">מובהק ✓</span>' : '<span class="badge" style="background:var(--bg); color:var(--muted);">לא מובהק</span>'}</td>
+          </tr>
+        `).join('');
+
+        drawChart(document.getElementById('analysis-canvas'), cnt, res);
+      }
+
+      function renderTab4() {
+        const banner = document.getElementById('active-sync-banner');
+        if (state.driveFileId && !state.hasUnsyncedChanges) {
+          banner.className = 'banner banner-ok';
+          banner.innerHTML = `<strong>הניסוי הפעיל "${esc(state.name)}" מסונכרן לענן ✓</strong> (סונכרן לאחרונה: ${esc(formatDateTime(state.lastSyncedAt))}${state.updatedBy ? ' ע"י ' + esc(state.updatedBy) : ''})`;
+        } else if (state.driveFileId && state.hasUnsyncedChanges) {
+          banner.className = 'banner banner-warn';
+          banner.innerHTML = `<strong>יש שינויים מקומיים בניסוי "${esc(state.name)}" שטרם נשמרו בענן.</strong> לחץ על "☁️ שמור ניסוי פעיל בענן" כדי לעדכן את הדרייב המשותף.`;
+        } else {
+          banner.className = 'banner banner-info';
+          banner.innerHTML = `הניסוי <strong>"${esc(state.name)}"</strong> שמור כרגע במכשיר זה בלבד. לחץ על <strong>"☁️ שמור ניסוי פעיל בענן"</strong> כדי לשתף אותו עם הצוות.`;
+        }
+
+        // Local trials list
+        document.getElementById('local-trials-list').innerHTML = library.trials.map((t) => `
+          <div class="trial-item ${t.id === state.id ? 'active-trial' : ''}">
+            <div class="trial-item-info">
+              <div class="trial-item-title">
+                ${esc(t.name || 'ללא שם')}
+                ${t.id === state.id ? '<span class="badge badge-ok">פתוח כעת</span>' : ''}
+                <span class="badge badge-info">${esc(t.stage || 'העמדה וריסוס')}</span>
+                ${t.driveFileId ? (t.hasUnsyncedChanges ? '<span class="badge badge-warn">● לא מסונכרן</span>' : '<span class="badge badge-ok">☁️ בענן</span>') : ''}
+              </div>
+              <div class="trial-item-meta">
+                <span>🌱 ${esc(t.crop || 'ללא גידול')}</span>
+                <span>🔢 ${(t.counts || []).length} ספירות • ${(t.sprays || []).length} ריסוסים</span>
+                <span>🕒 ${esc(formatDateTime(t.updatedAt))}</span>
+              </div>
+            </div>
+            <div class="input-row">
+              ${t.id !== state.id ? `<button type="button" class="btn btn-primary btn-sm" data-local-open="${t.id}">פתח</button>` : ''}
+              <button type="button" class="btn btn-secondary btn-sm" data-local-dup="${t.id}">שכפל</button>
+              <button type="button" class="btn btn-danger btn-sm" data-local-del="${t.id}">מחק</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderCloudTrialsList() {
+        const listEl = document.getElementById('cloud-trials-list');
+        const q = (document.getElementById('inp-cloud-search').value || '').trim().toLowerCase();
+        const filtered = cloudTrialsCache.filter((t) =>
+          !q ||
+          (t.name || '').toLowerCase().includes(q) ||
+          (t.crop || '').toLowerCase().includes(q) ||
+          (t.stage || '').toLowerCase().includes(q) ||
+          (t.updatedBy || '').toLowerCase().includes(q)
+        );
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="banner banner-info" style="margin-top:0;">לא נמצאו ניסויים פעילים בענן התואמים לחיפוש.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((t) => `
+          <div class="trial-item ${state.driveFileId === t.driveFileId ? 'active-trial' : ''}">
+            <div class="trial-item-info">
+              <div class="trial-item-title">
+                ${esc(t.name)}
+                <span class="badge badge-info">${esc(t.stage || 'העמדה וריסוס')}</span>
+                ${state.driveFileId === t.driveFileId ? '<span class="badge badge-ok">פעיל במכשיר</span>' : ''}
+              </div>
+              <div class="trial-item-meta">
+                <span>🌱 ${esc(t.crop || 'ללא גידול')}</span>
+                <span>🔢 ${t.countsCount || 0} ספירות • ${t.spraysCount || 0} ריסוסים</span>
+                <span>🕒 עודכן: ${esc(formatDateTime(t.updatedAt))}${t.updatedBy ? ' ע"י ' + esc(t.updatedBy) : ''}</span>
+              </div>
+            </div>
+            <div class="input-row">
+              <button type="button" class="btn btn-primary btn-sm" data-cloud-load="${esc(t.driveFileId)}">⬇️ טען לעבודה</button>
+              <button type="button" class="btn btn-danger btn-sm" data-cloud-del="${esc(t.driveFileId)}" data-cloud-name="${esc(t.name)}">🗑️ העבר לאשפה</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      /* -----------------------------------------------------------------------
+         10. EXPORTS (CSV, PRINT, GOOGLE SHEETS, GOOGLE DOCS)
+         ----------------------------------------------------------------------- */
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function buildRawSheetsPayload() {
+        const metaRows = [
+          ['שדה', 'ערך'],
+          ['שם הניסוי', state.name],
+          ['גידול וזן', state.crop],
+          ['שלב הניסוי', state.stage],
+          ['מבצע הניסוי', FIXED_OPERATOR],
+          ['מיקום', state.location],
+          ['קישור לגוגל מפות', state.mapsUrl],
+          ['אופן היישום', getAppMethodText()],
+          ['נפח תרסיס (ליטר/דונם)', state.sprayVolume],
+          ['מערך הניסוי', `${state.designType} (${state.replicates} חזרות)`]
+        ];
+
+        const sheets = state.counts.map((cnt) => {
+          const outliers = detectOutliers(cnt);
+          const rows = [
+            ['תאריך ספירה', cnt.date || '—', 'מצב פנולוגי', cnt.pheno || '—', 'מדד', `${cnt.metric || ''} (${cnt.unit || ''})`],
+            ['מספר חלקה', 'בלוק', 'טיפול', 'מינון', 'ערך נמדד', 'סטטוס']
+          ];
+          state.plots.forEach((p) => {
+            const tr = getTreatment(p.treatmentId);
+            const e = cnt.data[p.id] || { value: '', excluded: false };
+            const status = e.excluded ? 'מנוטרל' : (outliers[p.id] ? 'חריג (פעיל)' : 'פעיל');
+            rows.push([p.plotNumber, p.block, tr.name, tr.dosage || '', e.value === '' ? '' : Number(e.value), status]);
+          });
+          return { name: cnt.name, rows };
+        });
+
+        return { title: `נתונים גולמיים - ${state.name || 'ניסוי שדה'}`, metaRows, sheets };
+      }
+
+      function buildFinalDocsPayload() {
+        const metaTable = [
+          ['שדה', 'ערך'],
+          ['שם הניסוי', state.name || '—'],
+          ['גידול וזן', state.crop || '—'],
+          ['מבצע הניסוי', FIXED_OPERATOR],
+          ['מיקום', state.location || '—'],
+          ['גוגל מפות', state.mapsUrl || '—'],
+          ['אופן היישום', getAppMethodText()],
+          ['נפח תרסיס (ליטר/דונם)', state.sprayVolume || '—'],
+          ['מערך הניסוי', `${state.designType} — ${state.replicates} חזרות`]
+        ];
+        const sprayTable = [['#', 'תאריך ריסוס', 'הערה']].concat(
+          state.sprays.map((s, i) => [String(i + 1), s.date || '—', s.note || '—'])
+        );
+        const treatmentsTable = [['טיפול', 'מינון']].concat(
+          state.treatments.map((t) => [t.name, t.dosage || '—'])
+        );
+
+        const tempCanvas = document.createElement('canvas');
+        const counts = state.counts.map((cnt) => {
+          const res = computeAnalysis(cnt);
+          drawChart(tempCanvas, cnt, res);
+          const chartBase64 = res.valid ? tempCanvas.toDataURL('image/png').split(',')[1] : '';
+          const summaryTable = [['טיפול', 'מינון', 'n', 'ממוצע ± SE', 'SD', 'אות מובהקות']].concat(
+            res.groups.map((g) => [g.tr.name, g.tr.dosage || '—', String(g.n), `${g.mean.toFixed(2)} ± ${g.se.toFixed(2)}`, g.sd.toFixed(2), g.letter])
+          );
+          return {
+            header: `${cnt.name} — ${cnt.metric || 'מדד'} ${cnt.unit ? '(' + cnt.unit + ')' : ''}`,
+            subHeader: `תאריך: ${cnt.date || '—'} | מצב פנולוגי: ${cnt.pheno || '—'} | מבחן: ${res.testName || ''} (α=${res.alpha || 0.05})`,
+            summaryTable,
+            chartBase64,
+            note: res.valid ? (res.hasSig ? 'נמצאו הבדלים מובהקים בין הטיפולים.' : 'לא נמצאו הבדלים מובהקים בין הטיפולים.') : 'אין מספיק נתונים לניתוח.'
+          };
+        });
+
+        return {
+          title: `דוח סיכום ניסוי - ${state.name || 'ניסוי שדה'}`,
+          docTitle: `דוח סיכום ניסוי שדה: ${state.name || ''}`,
+          metaTable,
+          sprayTable,
+          treatmentsTable,
+          counts
+        };
+      }
+
+      async function runDriveExport(action, btnEl, resultElId) {
+        if (!getAccessCode()) {
+          openAccessPrompt('כדי לייצא קבצים ל-Google Drive המשותף, הזן את קוד הגישה של הצוות:', () => {
+            runDriveExport(action, btnEl, resultElId);
+          });
+          return;
+        }
+        const origHtml = btnEl.innerHTML;
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<span class="spinner"></span> מייצא ל-Google Drive...';
+        const resEl = document.getElementById(resultElId);
+        resEl.innerHTML = '';
+
+        try {
+          const data = action === 'exportSheets' ? buildRawSheetsPayload() : buildFinalDocsPayload();
+          const res = await callGasApi(action, data);
+
+          if (res.authError) {
+            btnEl.disabled = false; btnEl.innerHTML = origHtml;
+            openAccessPrompt('קוד הגישה שגוי. הזן את קוד הגישה הנכון:', () => runDriveExport(action, btnEl, resultElId));
+            return;
+          }
+          if (!res.ok) throw new Error(res.error || 'שגיאה בייצוא לדרייב');
+
+          localStorage.setItem(STORAGE_DRIVE_VERIFIED_KEY, '1');
+          updateHeaderBadges();
+          resEl.innerHTML = `
+            <div class="banner banner-ok">
+              ✓ הקובץ נשמר בהצלחה בתיקיית הדוחות ב-Google Drive!
+              <a href="${esc(res.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-weight:800; margin-right:8px; text-decoration:underline;">פתח קובץ בדרייב ↗</a>
+            </div>
+          `;
+          showToast('הקובץ נשמר בהצלחה ב-Google Drive ✓');
+        } catch (err) {
+          resEl.innerHTML = `<div class="banner banner-danger">✕ שגיאה בייצוא: ${esc(err.message)}</div>`;
+        } finally {
+          btnEl.disabled = false;
+          btnEl.innerHTML = origHtml;
+        }
+      }
+
+      function exportRawCsv() {
+        const payload = buildRawSheetsPayload();
+        const lines = [];
+        payload.metaRows.forEach((r) => lines.push(r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')));
+        lines.push('');
+        payload.sheets.forEach((sh) => {
+          lines.push(`"${sh.name}"`);
+          sh.rows.forEach((r) => lines.push(r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')));
+          lines.push('');
+        });
+        downloadFile(`raw_data_${state.name || 'trial'}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+        showToast('קובץ CSV של הנתונים הגולמיים ירד בהצלחה');
+      }
+
+      function buildPrintableReportHtml(payload) {
+        const tbl = (rows) => `<table>${rows.map((r, i) => `<tr>${r.map((c) => i === 0 ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+        return `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>${esc(payload.docTitle)}</title>
+        <style>body{font-family:Arial,sans-serif;direction:rtl;padding:24px;color:#142219;max-width:840px;margin:auto}h1{color:#1e6b3a;border-bottom:2px solid #1e6b3a;padding-bottom:6px}h2{color:#1e6b3a;margin-top:22px}table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}th,td{border:1px solid #ccc;padding:7px 9px;text-align:right}th{background:#e9f5ee}img{max-width:100%;height:auto;border:1px solid #ddd;margin:10px 0}</style>
+        </head><body>
+        <h1>${esc(payload.docTitle)}</h1>
+        <h2>פרטי הניסוי</h2>${tbl(payload.metaTable)}
+        <h2>מועדי ריסוס</h2>${tbl(payload.sprayTable)}
+        <h2>טיפולים ומינונים</h2>${tbl(payload.treatmentsTable)}
+        ${payload.counts.map((c) => `
+          <h2>${esc(c.header)}</h2>
+          <p>${esc(c.subHeader)}</p>
+          ${tbl(c.summaryTable)}
+          ${c.chartBase64 ? `<img src="data:image/png;base64,${c.chartBase64}" alt="גרף תוצאות" />` : ''}
+          <p><strong>${esc(c.note)}</strong></p>
+        `).join('')}
+        </body></html>`;
+      }
+
+      /* -----------------------------------------------------------------------
+         11. EVENT BINDING
+         ----------------------------------------------------------------------- */
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById('tab-' + tab).classList.remove('hidden');
+        document.querySelectorAll('[data-tab]').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+        });
+        if (tab === 'analysis') renderTab3();
+        if (tab === 'cloud') {
+          renderTab4();
+          if (isDriveVerified() && cloudTrialsCache.length === 0) fetchCloudTrialsList(false);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function bindEvents() {
+        // Navigation
+        document.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+        document.getElementById('btn-header-trials').addEventListener('click', () => switchTab('cloud'));
+
+        // Close modals
+        document.querySelectorAll('[data-close]').forEach((btn) => {
+          btn.addEventListener('click', () => document.getElementById(btn.getAttribute('data-close')).classList.remove('open'));
+        });
+
+        // Header Cloud Save & Drive Settings
+        document.getElementById('btn-header-cloud-save').addEventListener('click', (e) => saveActiveTrialToCloud(false, e.currentTarget));
+        document.getElementById('btn-cloud-save-tab4').addEventListener('click', (e) => saveActiveTrialToCloud(false, e.currentTarget));
+        document.getElementById('btn-cloud-refresh').addEventListener('click', () => fetchCloudTrialsList(true));
+
+        document.getElementById('btn-drive-status').addEventListener('click', () => {
+          document.getElementById('inp-gas-url').value = getGasUrl();
+          document.getElementById('inp-access-code').value = getAccessCode();
+          document.getElementById('inp-access-code').type = 'password';
+          document.getElementById('inp-partner-name').value = getPartnerName();
+          document.getElementById('drive-verify-msg').className = 'hidden';
+          document.getElementById('gas-code-pre').textContent = APPS_SCRIPT_CODE;
+          document.getElementById('modal-drive').classList.add('open');
+        });
+
+        // Drive Settings modal actions
+        document.getElementById('btn-toggle-pw-drive').addEventListener('click', () => {
+          const inp = document.getElementById('inp-access-code');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+        document.getElementById('btn-reset-gas-url').addEventListener('click', () => {
+          document.getElementById('inp-gas-url').value = DEFAULT_GAS_URL;
+          showToast('כתובת ברירת המחדל שוחזרה');
+        });
+        document.getElementById('btn-copy-gas-code').addEventListener('click', () => {
+          copyText(APPS_SCRIPT_CODE);
+          showToast('קוד ה-Apps Script המעודכן הועתק ללוח');
+        });
+        document.getElementById('btn-clear-drive').addEventListener('click', () => {
+          localStorage.removeItem(STORAGE_ACCESS_CODE_KEY);
+          localStorage.removeItem(STORAGE_DRIVE_VERIFIED_KEY);
+          updateHeaderBadges();
+          document.getElementById('inp-access-code').value = '';
+          showToast('קוד הגישה נמחק מהמכשיר');
+        });
+        document.getElementById('btn-save-verify-drive').addEventListener('click', async (e) => {
+          const btn = e.currentTarget;
+          const url = document.getElementById('inp-gas-url').value.trim() || DEFAULT_GAS_URL;
+          const code = document.getElementById('inp-access-code').value.trim();
+          const partner = document.getElementById('inp-partner-name').value.trim();
+          const msgEl = document.getElementById('drive-verify-msg');
+
+          localStorage.setItem(STORAGE_GAS_URL_KEY, url);
+          localStorage.setItem(STORAGE_ACCESS_CODE_KEY, code);
+          localStorage.setItem(STORAGE_PARTNER_NAME_KEY, partner);
+
+          if (!code) {
+            localStorage.setItem(STORAGE_DRIVE_VERIFIED_KEY, '0');
+            updateHeaderBadges();
+            msgEl.className = 'banner banner-warn';
+            msgEl.textContent = 'נא להזין קוד גישה לצוות לפני האימות.';
+            return;
+          }
+
+          const orig = btn.innerHTML;
+          btn.disabled = true;
+          btn.innerHTML = '<span class="spinner"></span> מאמת...';
+          try {
+            const res = await callGasApi('ping');
+            if (res.ok) {
+              localStorage.setItem(STORAGE_DRIVE_VERIFIED_KEY, '1');
+              updateHeaderBadges();
+              msgEl.className = 'banner banner-ok';
+              msgEl.textContent = '✓ ' + (res.message || 'החיבור וקוד הגישה אומתו בהצלחה!');
+              showToast('Drive מחובר ומאומת ✓');
+            } else {
+              msgEl.className = 'banner banner-danger';
+              msgEl.textContent = '✕ ' + (res.error || 'קוד גישה שגוי.');
+            }
+          } catch (err) {
+            msgEl.className = 'banner banner-warn';
+            msgEl.textContent = 'לא ניתן להתחבר לשרת כרגע. בדוק אינטרנט וכתובת Apps Script.';
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = orig;
+          }
+        });
+
+        // Access Code Prompt modal
+        document.getElementById('btn-toggle-pw-prompt').addEventListener('click', () => {
+          const inp = document.getElementById('inp-prompt-code');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+        document.getElementById('btn-submit-prompt-code').addEventListener('click', () => {
+          const code = document.getElementById('inp-prompt-code').value.trim();
+          if (!code) { showToast('נא להזין קוד גישה'); return; }
+          localStorage.setItem(STORAGE_ACCESS_CODE_KEY, code);
+          document.getElementById('modal-access-prompt').classList.remove('open');
+          const fn = pendingDriveAction;
+          pendingDriveAction = null;
+          if (fn) fn();
+        });
+
+        // Conflict modal
+        document.getElementById('btn-conflict-load-cloud').addEventListener('click', () => {
+          document.getElementById('modal-conflict').classList.remove('open');
+          if (conflictDriveFileId) loadTrialFromCloud(conflictDriveFileId);
+        });
+        document.getElementById('btn-conflict-force').addEventListener('click', () => {
+          document.getElementById('modal-conflict').classList.remove('open');
+          saveActiveTrialToCloud(true, document.getElementById('btn-header-cloud-save'));
+        });
+
+        // Confirm modal
+        document.getElementById('btn-confirm-cancel').addEventListener('click', () => document.getElementById('modal-confirm').classList.remove('open'));
+        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+          document.getElementById('modal-confirm').classList.remove('open');
+          if (confirmFn) confirmFn();
+        });
+
+        // Tab 1 bindings
+        const bindField = (id, key) => {
+          document.getElementById(id).addEventListener('input', (e) => { state[key] = e.target.value; saveLocal(true); });
+        };
+        bindField('inp-trial-name', 'name');
+        bindField('inp-crop', 'crop');
+        bindField('inp-location', 'location');
+        bindField('inp-maps-url', 'mapsUrl');
+        bindField('inp-app-other', 'appOther');
+        bindField('inp-spray-vol', 'sprayVolume');
+
+        document.getElementById('sel-trial-stage').addEventListener('change', (e) => { state.stage = e.target.value; saveLocal(true); });
+        document.getElementById('sel-app-method').addEventListener('change', (e) => {
+          state.appMethod = e.target.value;
+          document.getElementById('wrap-app-other').classList.toggle('hidden', state.appMethod !== 'אחר');
+          saveLocal(true);
+        });
+
+        document.getElementById('btn-load-sample').addEventListener('click', () => {
+          openConfirm('טעינת ניסוי לדוגמה', 'ליצור ולטעון ניסוי כרם לדוגמה (הניסויים הקיימים יישמרו)?', () => {
+            state = createSampleTrial();
+            library.trials.unshift(state);
+            saveLocal(false);
+            renderAll();
+            showToast('ניסוי לדוגמה נטען בהצלחה');
+          });
+        });
+
+        document.getElementById('btn-gps').addEventListener('click', () => {
+          if (!navigator.geolocation) { showToast('המכשיר לא תומך ב-GPS'); return; }
+          showToast('מאתר מיקום GPS...');
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const url = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)}`;
+              state.mapsUrl = url;
+              document.getElementById('inp-maps-url').value = url;
+              saveLocal(true);
+              showToast('מיקום GPS נדקר ונשמר ✓');
+            },
+            () => showToast('לא ניתן לקבל מיקום — אשר הרשאת מיקום בטלפון'),
+            { enableHighAccuracy: true, timeout: 10000 }
+          );
+        });
+
+        document.getElementById('btn-open-maps').addEventListener('click', () => {
+          const url = (state.mapsUrl || '').trim();
+          if (url) window.open(url, '_blank', 'noopener,noreferrer');
+          else if (state.location) window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(state.location), '_blank', 'noopener,noreferrer');
+          else showToast('הזן מיקום או דקור GPS תחילה');
+        });
+
+        document.getElementById('btn-add-spray').addEventListener('click', () => {
+          state.sprays.push({ id: uid(), date: '', note: `ריסוס ${state.sprays.length + 1}` });
+          saveLocal(true); renderTab1();
+        });
+        document.getElementById('sprays-list').addEventListener('input', (e) => {
+          const dId = e.target.getAttribute('data-spray-date');
+          const nId = e.target.getAttribute('data-spray-note');
+          if (dId) { const sp = state.sprays.find((x) => x.id === dId); if (sp) sp.date = e.target.value; saveLocal(true); }
+          if (nId) { const sp = state.sprays.find((x) => x.id === nId); if (sp) sp.note = e.target.value; saveLocal(true); }
+        });
+        document.getElementById('sprays-list').addEventListener('click', (e) => {
+          const delId = e.target.getAttribute('data-del-spray');
+          if (delId) { state.sprays = state.sprays.filter((x) => x.id !== delId); saveLocal(true); renderTab1(); }
+        });
+
+        document.getElementById('sel-design-type').addEventListener('change', (e) => { state.designType = e.target.value; saveLocal(true); });
+        document.getElementById('inp-replicates').addEventListener('change', (e) => { state.replicates = parseInt(e.target.value, 10) || 4; saveLocal(true); });
+        document.getElementById('sel-numbering').addEventListener('change', (e) => { state.numberingStyle = e.target.value; saveLocal(true); });
+
+        document.getElementById('btn-add-treatment').addEventListener('click', () => {
+          state.treatments.push({ id: uid(), name: `טיפול ${state.treatments.length + 1}`, dosage: '', color: PALETTE[state.treatments.length % PALETTE.length] });
+          saveLocal(true); renderTab1();
+        });
+        document.getElementById('treatments-list').addEventListener('input', (e) => {
+          const nId = e.target.getAttribute('data-tr-name');
+          const dId = e.target.getAttribute('data-tr-dose');
+          const cId = e.target.getAttribute('data-tr-color');
+          if (nId) { const t = state.treatments.find((x) => x.id === nId); if (t) t.name = e.target.value; saveLocal(true); renderFieldMap(); }
+          if (dId) { const t = state.treatments.find((x) => x.id === dId); if (t) t.dosage = e.target.value; saveLocal(true); renderFieldMap(); }
+          if (cId) { const t = state.treatments.find((x) => x.id === cId); if (t) t.color = e.target.value; saveLocal(true); renderFieldMap(); }
+        });
+        document.getElementById('treatments-list').addEventListener('click', (e) => {
+          const delId = e.target.getAttribute('data-del-tr');
+          if (delId) {
+            if (state.treatments.length <= 2) { showToast('נדרשים לפחות 2 טיפולים'); return; }
+            state.treatments = state.treatments.filter((x) => x.id !== delId);
+            saveLocal(true); renderTab1();
+          }
+        });
+
+        document.getElementById('btn-randomize').addEventListener('click', () => {
+          openConfirm('ערבוּל מפת ניסוי', 'יצירת מפה חדשה תאפס את המדידות הקיימות בספירות. להמשיך?', () => {
+            generateFieldLayout(state); saveLocal(true); renderAll(); showToast('מפת השדה האקראית נוצרה 🎲');
+          });
+        });
+
+        document.getElementById('btn-print-map').addEventListener('click', () => window.print());
+        document.getElementById('btn-export-map-csv').addEventListener('click', () => {
+          const rows = [['מספר חלקה', 'בלוק', 'טיפול', 'מינון']];
+          state.plots.forEach((p) => { const tr = getTreatment(p.treatmentId); rows.push([p.plotNumber, p.block, tr.name, tr.dosage || '']); });
+          const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+          downloadFile(`field_map_${state.name || 'trial'}.csv`, csv, 'text/csv;charset=utf-8');
+          showToast('מפת השדה ירדה כקובץ CSV');
+        });
+
+        // Tab 2 bindings
+        document.getElementById('btn-add-count').addEventListener('click', () => {
+          const prev = getActiveCount();
+          const newCnt = { id: uid(), name: `ספירה ${state.counts.length + 1}`, date: '', pheno: '', metric: prev ? prev.metric : '% נגיעות', unit: prev ? prev.unit : '%', data: {} };
+          state.plots.forEach((p) => { newCnt.data[p.id] = { value: '', excluded: false }; });
+          state.counts.push(newCnt);
+          state.activeCountId = newCnt.id;
+          state.analysisCountId = newCnt.id;
+          saveLocal(true); renderTab2(); showToast('ספירה חדשה נוספה');
+        });
+
+        document.getElementById('btn-delete-count').addEventListener('click', () => {
+          if (state.counts.length <= 1) { showToast('חייבת להישאר לפחות ספירה אחת'); return; }
+          const cnt = getActiveCount();
+          openConfirm('מחיקת ספירה', `למחוק את "${cnt.name}" ואת כל המדידות שלה?`, () => {
+            state.counts = state.counts.filter((c) => c.id !== cnt.id);
+            state.activeCountId = state.counts[0].id;
+            state.analysisCountId = state.counts[0].id;
+            saveLocal(true); renderAll(); showToast('הספירה נמחקה');
+          });
+        });
+
+        document.getElementById('counts-pills').addEventListener('click', (e) => {
+          const id = e.target.getAttribute('data-select-count');
+          if (id) { state.activeCountId = id; saveLocal(false); renderTab2(); }
+        });
+
+        const bindCntField = (id, key) => {
+          document.getElementById(id).addEventListener('input', (e) => { getActiveCount()[key] = e.target.value; saveLocal(true); });
+        };
+        bindCntField('inp-count-date', 'date');
+        bindCntField('inp-count-pheno', 'pheno');
+        bindCntField('inp-count-metric', 'metric');
+        bindCntField('inp-count-unit', 'unit');
+
+        document.getElementById('btn-mode-cards').addEventListener('click', () => { dataViewMode = 'cards'; renderTab2(); });
+        document.getElementById('btn-mode-table').addEventListener('click', () => { dataViewMode = 'table'; renderTab2(); });
+        document.getElementById('block-filter-bar').addEventListener('click', (e) => {
+          const f = e.target.getAttribute('data-block-filter');
+          if (f !== null) { activeBlockFilter = f; renderTab2(); }
+        });
+
+        const dataContainer = document.getElementById('data-entry-container');
+        dataContainer.addEventListener('change', (e) => {
+          const pId = e.target.getAttribute('data-plot-val');
+          if (pId) {
+            const cnt = getActiveCount();
+            if (!cnt.data[pId]) cnt.data[pId] = { value: '', excluded: false };
+            cnt.data[pId].value = e.target.value;
+            saveLocal(true); renderTab2();
+          }
+        });
+        dataContainer.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.target.hasAttribute('data-plot-idx')) {
+            e.preventDefault();
+            const next = dataContainer.querySelector(`[data-plot-idx="${Number(e.target.getAttribute('data-plot-idx')) + 1}"]`);
+            if (next) next.focus();
+          }
+        });
+        dataContainer.addEventListener('click', (e) => {
+          const pId = e.target.getAttribute('data-toggle-excl');
+          if (pId) {
+            const cnt = getActiveCount();
+            if (!cnt.data[pId]) cnt.data[pId] = { value: '', excluded: false };
+            cnt.data[pId].excluded = !cnt.data[pId].excluded;
+            saveLocal(true); renderTab2();
+          }
+        });
+
+        document.getElementById('btn-open-paste').addEventListener('click', () => {
+          document.getElementById('txt-paste-data').value = '';
+          document.getElementById('modal-paste').classList.add('open');
+        });
+        document.getElementById('btn-apply-paste').addEventListener('click', () => {
+          const lines = document.getElementById('txt-paste-data').value.trim().split(/\r?\n/).filter(Boolean);
+          const cnt = getActiveCount();
+          let updated = 0;
+          lines.forEach((line, idx) => {
+            const parts = line.split(/[\t,;]+/).map((s) => s.trim());
+            if (parts.length >= 2) {
+              const p = state.plots.find((x) => String(x.plotNumber) === parts[0]);
+              if (p && !isNaN(Number(parts[1]))) { cnt.data[p.id] = { value: Number(parts[1]), excluded: false }; updated++; }
+            } else if (parts.length === 1 && !isNaN(Number(parts[0])) && state.plots[idx]) {
+              cnt.data[state.plots[idx].id] = { value: Number(parts[0]), excluded: false }; updated++;
+            }
+          });
+          saveLocal(true); renderTab2();
+          document.getElementById('modal-paste').classList.remove('open');
+          showToast(`יובאו ${updated} מדידות בהצלחה`);
+        });
+
+        // Tab 3 bindings
+        document.getElementById('sel-analysis-count').addEventListener('change', (e) => { state.analysisCountId = e.target.value; saveLocal(false); renderTab3(); });
+        document.getElementById('sel-stat-test').addEventListener('change', (e) => { state.statTest = e.target.value; saveLocal(true); renderTab3(); });
+        document.getElementById('sel-alpha').addEventListener('change', (e) => { state.alpha = Number(e.target.value); saveLocal(true); renderTab3(); });
+        document.getElementById('sel-chart-type').addEventListener('change', (e) => { state.chartType = e.target.value; saveLocal(true); renderTab3(); });
+
+        document.getElementById('btn-download-png').addEventListener('click', () => {
+          const a = document.createElement('a');
+          a.href = document.getElementById('analysis-canvas').toDataURL('image/png');
+          a.download = `chart_${getAnalysisCount().name}.png`;
+          a.click();
+        });
+
+        document.getElementById('btn-export-sheets-tab2').addEventListener('click', (e) => runDriveExport('exportSheets', e.currentTarget, 'tab2-export-result'));
+        document.getElementById('btn-export-raw-csv-tab2').addEventListener('click', exportRawCsv);
+        document.getElementById('btn-export-docs').addEventListener('click', (e) => runDriveExport('exportDocs', e.currentTarget, 'tab3-export-result'));
+        document.getElementById('btn-preview-report').addEventListener('click', () => {
+          const html = buildPrintableReportHtml(buildFinalDocsPayload());
+          const win = window.open('', '_blank');
+          if (win) { win.document.open(); win.document.write(html); win.document.close(); }
+          else showToast('הדפדפן חסם חלון קופץ — אשר חלונות קופצים');
+        });
+
+        // Tab 4 bindings (Cloud & Local)
+        document.getElementById('inp-cloud-search').addEventListener('input', renderCloudTrialsList);
+        document.getElementById('cloud-trials-list').addEventListener('click', (e) => {
+          const loadId = e.target.getAttribute('data-cloud-load');
+          const delId = e.target.getAttribute('data-cloud-del');
+          if (loadId) loadTrialFromCloud(loadId);
+          else if (delId) deleteTrialFromCloud(delId, e.target.getAttribute('data-cloud-name'));
+        });
+
+        document.getElementById('btn-new-trial').addEventListener('click', () => {
+          state = createEmptyTrial();
+          library.trials.unshift(state);
+          saveLocal(true); renderAll(); switchTab('design');
+          showToast('ניסוי חדש נוצר');
+        });
+
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          downloadFile(`trial_${state.name || 'backup'}.json`, JSON.stringify(state, null, 2), 'application/json');
+          showToast('קובץ גיבוי JSON ירד בהצלחה');
+        });
+
+        document.getElementById('inp-import-json').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const imported = JSON.parse(reader.result);
+              if (!imported || !Array.isArray(imported.plots)) throw new Error('קובץ לא תקין');
+              imported.id = imported.id || uid();
+              imported.operator = FIXED_OPERATOR;
+              library.trials.unshift(imported);
+              state = imported;
+              saveLocal(true); renderAll(); switchTab('design');
+              showToast('הניסוי יובא בהצלחה ✓');
+            } catch (err) { showToast('שגיאה בקריאת קובץ JSON'); }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('local-trials-list').addEventListener('click', (e) => {
+          const openId = e.target.getAttribute('data-local-open');
+          const dupId = e.target.getAttribute('data-local-dup');
+          const delId = e.target.getAttribute('data-local-del');
+          if (openId) {
+            state = library.trials.find((t) => t.id === openId);
+            saveLocal(false); renderAll(); switchTab('design'); showToast('הניסוי נטען');
+          } else if (dupId) {
+            const orig = library.trials.find((t) => t.id === dupId);
+            if (orig) {
+              const copy = JSON.parse(JSON.stringify(orig));
+              copy.id = uid(); copy.driveFileId = null; copy.lastSyncedAt = null; copy.hasUnsyncedChanges = true;
+              copy.name = (copy.name || 'ניסוי') + ' (עותק)';
+              library.trials.unshift(copy); state = copy;
+              saveLocal(true); renderAll(); showToast('הניסוי שוכפל');
+            }
+          } else if (delId) {
+            if (library.trials.length <= 1) { showToast('לא ניתן למחוק את הניסוי האחרון'); return; }
+            library.trials = library.trials.filter((t) => t.id !== delId);
+            if (state.id === delId) state = library.trials[0];
+            saveLocal(false); renderAll(); showToast('הניסוי נמחק מהמכשיר');
+          }
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         12. INIT
+         ----------------------------------------------------------------------- */
+      window.addEventListener('DOMContentLoaded', () => {
+        loadLocal();
+        bindEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
